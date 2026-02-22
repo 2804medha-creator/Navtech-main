@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency SOS - ROUTERAKSHA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+    .emergency-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-header {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .page-title {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 600;
+    }
+    .emergency-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      text-align: center;
+    }
+    
+    /* SOS BUTTON (INITIAL STATE) */
+    .sos-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .sos-button-large {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff4757, #c0392b);
+      border: none;
+      color: white;
+      font-size: 3rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7);
+      animation: pulse-sos 2s infinite;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .sos-button-large:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 60px rgba(255, 71, 87, 0.6);
+    }
+    .sos-button-large span {
+      font-size: 1rem;
+      font-weight: 500;
+      margin-top: 0.5rem;
+    }
+    @keyframes pulse-sos {
+      0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+      70% { box-shadow: 0 0 0 30px rgba(255, 71, 87, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); }
+    }
+    .sos-instructions {
+      color: rgba(255, 255, 255, 0.7);
+      margin-top: 2rem;
+      font-size: 1rem;
+      max-width: 400px;
+      line-height: 1.6;
+    }
+    
+    /* COUNTDOWN STATE */
+    .countdown-section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .countdown-section.active {
+      display: flex;
+    }
+    .sos-section.hidden {
+      display: none;
+    }
+    .countdown-circle {
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ff4757, #c0392b);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      animation: pulse-sos 1s infinite;
+    }
+    .countdown-number {
+      color: white;
+      font-size: 5rem;
+      font-weight: 700;
+    }
+    .countdown-text {
+      color: white;
+      font-size: 0.9rem;
+    }
+    .countdown-info {
+      color: rgba(255, 255, 255, 0.8);
+      margin-top: 1.5rem;
+      font-size: 1.1rem;
+    }
+    .countdown-actions {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+    .btn-cancel {
+      background: rgba(255, 255, 255, 0.1);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .btn-cancel:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .btn-confirm {
+      background: linear-gradient(135deg, #ff4757, #c0392b);
+      border: none;
+      color: white;
+      padding: 1rem 2rem;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .btn-confirm:hover {
+      box-shadow: 0 0 30px rgba(255, 71, 87, 0.5);
+    }
+    
+    /* ALERT SENT STATE */
+    .alert-sent-section {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+    }
+    .alert-sent-section.active {
+      display: flex;
+    }
+    .alert-icon {
+      font-size: 5rem;
+      margin-bottom: 1rem;
+      animation: shake 0.5s ease-in-out infinite;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    .alert-title {
+      color: #ff4757;
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+    }
+    .status-list {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 16px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+      text-align: left;
+      min-width: 350px;
+    }
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 0;
+      color: white;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .status-item:last-child {
+      border-bottom: none;
+    }
+    .status-item.done {
+      color: #2ed573;
+    }
+    .status-item.pending {
+      color: #ffa502;
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .dispatch-box {
+      background: linear-gradient(135deg, rgba(255, 71, 87, 0.2), rgba(192, 57, 43, 0.1));
+      border: 1px solid rgba(255, 71, 87, 0.3);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 1rem;
+      text-align: center;
+    }
+    .dispatch-text {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+    }
+    .dispatch-eta {
+      color: #ff4757;
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 0.5rem;
+    }
+    .btn-safe {
+      background: linear-gradient(135deg, #2ed573, #26de81);
+      border: none;
+      color: white;
+      padding: 1rem 3rem;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 2rem;
+      transition: all 0.3s ease;
+    }
+    .btn-safe:hover {
+      box-shadow: 0 0 30px rgba(46, 213, 115, 0.5);
+    }
+    
+    /* QUICK CONTACTS */
+    .quick-contacts {
+      display: flex;
+      gap: 1rem;
+      margin-top: 3rem;
+    }
+    .quick-contact {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 1rem 1.5rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      min-width: 100px;
+    }
+    .quick-contact:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-3px);
+    }
+    .quick-contact-icon {
+      font-size: 2rem;
+      margin-bottom: 0.5rem;
+    }
+    .quick-contact-label {
+      color: white;
+      font-size: 0.85rem;
+    }
+    .quick-contact-number {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.75rem;
+      margin-top: 0.25rem;
+    }
+    
+    /* LOCATION DISPLAY */
+    .location-box {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 2rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .location-box-icon {
+      font-size: 1.5rem;
+    }
+    .location-box-text {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.85rem;
+      text-align: left;
+    }
+    .location-box-coords {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.75rem;
+      font-family: monospace;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="emergency-page">
+    
+    <!-- HEADER -->
+    <header class="page-header">
+      <button class="back-btn" onclick="window.location.href='./index1.html'">← Back to Dashboard</button>
+      <h1 class="page-title">🚨 Emergency SOS</h1>
+      <div></div>
+    </header>
+
+    <!-- EMERGENCY CONTAINER -->
+    <div class="emergency-container">
+
+      <!-- INITIAL SOS STATE -->
+      <div class="sos-section" id="sosSection">
+        <button class="sos-button-large" id="sosButton">
+          SOS
+          <span>TAP TO ALERT</span>
+        </button>
+        <p class="sos-instructions">
+          Press the SOS button to immediately alert your emergency contacts 
+          and nearby authorities with your exact location.
+        </p>
+
+        <!-- Quick Contacts -->
+        <div class="quick-contacts">
+          <div class="quick-contact" onclick="callNumber('100')">
+            <div class="quick-contact-icon">🚓</div>
+            <div class="quick-contact-label">Police</div>
+            <div class="quick-contact-number">100</div>
+          </div>
+          <div class="quick-contact" onclick="callNumber('1091')">
+            <div class="quick-contact-icon">👩</div>
+            <div class="quick-contact-label">Women Helpline</div>
+            <div class="quick-contact-number">1091</div>
+          </div>
+          <div class="quick-contact" onclick="callNumber('102')">
+            <div class="quick-contact-icon">🚑</div>
+            <div class="quick-contact-label">Ambulance</div>
+            <div class="quick-contact-number">102</div>
+          </div>
+          <div class="quick-contact" onclick="callNumber('112')">
+            <div class="quick-contact-icon">🆘</div>
+            <div class="quick-contact-label">Emergency</div>
+            <div class="quick-contact-number">112</div>
+          </div>
+        </div>
+
+        <div class="location-box" id="locationBox">
+          <span class="location-box-icon">📍</span>
+          <div>
+            <div class="location-box-text" id="locationText">Detecting your location...</div>
+            <div class="location-box-coords" id="locationCoords"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- COUNTDOWN STATE -->
+      <div class="countdown-section" id="countdownSection">
+        <div class="countdown-circle">
+          <span class="countdown-number" id="countdownNumber">5</span>
+          <span class="countdown-text">seconds</span>
+        </div>
+        <p class="countdown-info">⚠️ SOS will be sent automatically</p>
+        <div class="countdown-actions">
+          <button class="btn-cancel" id="btnCancel">❌ Cancel (Mistake)</button>
+          <button class="btn-confirm" id="btnConfirm">✅ Send Now</button>
+        </div>
+      </div>
+
+      <!-- ALERT SENT STATE -->
+      <div class="alert-sent-section" id="alertSentSection">
+        <div class="alert-icon">🚨</div>
+        <h2 class="alert-title">SOS ALERT SENT</h2>
+        
+        <div class="status-list">
+          <div class="status-item done" id="status1">
+            <span>✅</span>
+            <span>Emergency contacts notified</span>
+          </div>
+          <div class="status-item done" id="status2">
+            <span>📍</span>
+            <span>Live location shared</span>
+          </div>
+          <div class="status-item pending" id="status3">
+            <span>🚓</span>
+            <span>Dispatching nearest Police unit...</span>
+          </div>
+        </div>
+
+        <div class="dispatch-box">
+          <div class="dispatch-text">Estimated Response Time</div>
+          <div class="dispatch-eta">4-7 minutes</div>
+        </div>
+
+        <button class="btn-safe" id="btnSafe">✅ I'm Safe Now</button>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let countdown = 5;
+    let countdownInterval;
+    let userLat = null;
+    let userLng = null;
+
+    // Get user location on load
+    function getLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            userLat = position.coords.latitude;
+            userLng = position.coords.longitude;
+            document.getElementById('locationCoords').textContent = 
+              `${userLat.toFixed(6)}, ${userLng.toFixed(6)}`;
+            
+            // Reverse geocode
+            fetch(`https://nominatim.openstreetmap.org/reverse?lat=${userLat}&lon=${userLng}&format=json`)
+              .then(res => res.json())
+              .then(data => {
+                if (data.display_name) {
+                  document.getElementById('locationText').textContent = 
+                    data.display_name.substring(0, 50) + '...';
+                }
+              })
+              .catch(() => {
+                document.getElementById('locationText').textContent = 'Location detected';
+              });
+          },
+          (error) => {
+            document.getElementById('locationText').textContent = 'Location access needed for SOS';
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      }
+    }
+
+    // SOS Button Click
+    document.getElementById('sosButton').addEventListener('click', function() {
+      document.getElementById('sosSection').classList.add('hidden');
+      document.getElementById('countdownSection').classList.add('active');
+      startCountdown();
+    });
+
+    // Start countdown
+    function startCountdown() {
+      countdown = 5;
+      document.getElementById('countdownNumber').textContent = countdown;
+      
+      countdownInterval = setInterval(() => {
+        countdown--;
+        document.getElementById('countdownNumber').textContent = countdown;
+        
+        if (countdown <= 0) {
+          clearInterval(countdownInterval);
+          sendAlert();
+        }
+      }, 1000);
+    }
+
+    // Cancel SOS
+    document.getElementById('btnCancel').addEventListener('click', function() {
+      clearInterval(countdownInterval);
+      document.getElementById('countdownSection').classList.remove('active');
+      document.getElementById('sosSection').classList.remove('hidden');
+    });
+
+    // Confirm SOS (send immediately)
+    document.getElementById('btnConfirm').addEventListener('click', function() {
+      clearInterval(countdownInterval);
+      sendAlert();
+    });
+
+    // Send Alert
+    function sendAlert() {
+      document.getElementById('countdownSection').classList.remove('active');
+      document.getElementById('alertSentSection').classList.add('active');
+      
+      // Simulate status updates
+      setTimeout(() => {
+        document.getElementById('status3').classList.remove('pending');
+        document.getElementById('status3').classList.add('done');
+        document.getElementById('status3').innerHTML = '<span>✅</span><span>Police unit dispatched</span>';
+      }, 3000);
+    }
+
+    // I'm Safe button
+    document.getElementById('btnSafe').addEventListener('click', function() {
+      if (confirm('Are you sure you are safe? This will cancel the emergency response.')) {
+        alert('Emergency cancelled. Stay safe!');
+        window.location.href = './index1.html';
+      }
+    });
+
+    // Call number
+    function callNumber(number) {
+      window.location.href = `tel:${number}`;
+    }
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', getLocation);
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en" style="height: auto; overflow: auto;">
+
+<head>
+  <meta charset="utf-8">
+  <title>Safest Route - ROUTERAKSHA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css">
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+  <style>
+    .route-page {
+      min-height: 100vh;
+      height: auto !important;
+      overflow: auto !important;
+      overflow-y: scroll !important;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      padding: 20px;
+      padding-bottom: 40px;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .route-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .route-header {
+      background: #ffffff;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      padding: 20px 28px;
+      border-radius: 20px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+      border: 1px solid #e2e8f0;
+    }
+
+    .route-header h1 {
+      font-size: 28px;
+      font-weight: 800;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .route-header p {
+      font-size: 14px;
+      color: #334155;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .back-btn {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .back-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 12px 35px rgba(102, 126, 234, 0.5);
+    }
+
+    .route-content-new {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .map-section-full {
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.15);
+      border: 1px solid #e2e8f0;
+      height: 450px;
+    }
+
+    #routeMap {
+      width: 100%;
+      height: 450px;
+      border-radius: 24px;
+    }
+
+    .plan-route-section {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+      border: 1px solid #e2e8f0;
+    }
+
+    .plan-route-section h3 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .plan-route-section .section-desc {
+      font-size: 14px;
+      color: #334155;
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 500;
+    }
+
+    .plan-route-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .route-input-col,
+    .route-action-col,
+    .route-result-col {
+      background: #f8fafc;
+      padding: 16px;
+      border-radius: 14px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .route-action-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .route-result-col .route-result {
+      margin-top: 0;
+    }
+
+    .sidebar-section {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-section::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .sidebar-section::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+    }
+
+    .sidebar-section::-webkit-scrollbar-thumb {
+      background: rgba(102, 126, 234, 0.4);
+      border-radius: 3px;
+    }
+
+    .feature-card {
+      background: #ffffff;
+      backdrop-filter: blur(20px);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+      border: 1px solid #e2e8f0;
+      transition: all 0.3s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feature-card p {
+      font-size: 13px;
+      color: #334155;
+      line-height: 1.6;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .input-group {
+      margin-bottom: 14px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 500;
+      color: #0f172a;
+      background: #ffffff;
+      transition: all 0.3s ease;
+    }
+
+    .input-group input::placeholder {
+      color: #64748b;
+    }
+
+    .input-group input:focus {
+      outline: none;
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);
+    }
+
+    .find-route-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(34, 197, 94, 0.4);
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .find-route-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 40px rgba(34, 197, 94, 0.5);
+    }
+
+    .features-section {
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 20px;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.12);
+      border: 1px solid #e2e8f0;
+    }
+
+    .features-section h3 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    .features-list {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+    }
+
+    .feature-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 16px 12px;
+      background: #f1f5f9;
+      border-radius: 14px;
+      transition: all 0.3s ease;
+      border: 1px solid #e2e8f0;
+    }
+
+    .feature-item:hover {
+      background: #e0e7ff;
+      transform: translateY(-4px);
+    }
+
+    .feature-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .feature-text h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 4px;
+    }
+
+    .feature-text p {
+      font-size: 11px;
+      color: #334155;
+      margin: 0;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .feature-text {
+      text-align: center;
+    }
+
+    .route-info-card {
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .route-result {
+      display: none;
+      padding: 16px;
+      background: linear-gradient(145deg, #f0fdf4, #dcfce7);
+      border-radius: 14px;
+      border: 1px solid #bbf7d0;
+      margin-top: 16px;
+    }
+
+    .route-result.visible {
+      display: block;
+      animation: slideIn 0.4s ease;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .route-result h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: #166534;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .route-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .stat-box {
+      text-align: center;
+      padding: 10px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .stat-box .value {
+      font-size: 18px;
+      font-weight: 800;
+      color: #166534;
+    }
+
+    .stat-box .label {
+      font-size: 11px;
+      color: #334155;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .safety-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: white;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 1024px) {
+      .plan-route-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .map-section-full {
+        height: 350px;
+      }
+
+      #routeMap {
+        height: 350px;
+      }
+
+      .features-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      .route-page {
+        padding: 12px;
+      }
+
+      .route-header {
+        flex-direction: column;
+        gap: 16px;
+        text-align: center;
+        padding: 16px;
+      }
+
+      .route-header h1 {
+        font-size: 22px;
+        justify-content: center;
+      }
+
+      .back-btn {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .map-section-full {
+        height: 300px;
+        border-radius: 16px;
+      }
+
+      #routeMap {
+        height: 300px;
+        border-radius: 16px;
+      }
+
+      .plan-route-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .plan-route-section {
+        padding: 16px;
+      }
+
+      .plan-route-section h3 {
+        font-size: 18px;
+      }
+
+      .map-section {
+        height: 320px;
+        border-radius: 16px;
+      }
+
+      #routeMap {
+        height: 320px;
+        border-radius: 16px;
+      }
+
+      .feature-card {
+        padding: 18px;
+        border-radius: 16px;
+      }
+
+      .feature-card h3 {
+        font-size: 16px;
+      }
+
+      .input-group input {
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+
+      .find-route-btn {
+        padding: 14px;
+        font-size: 14px;
+      }
+
+      .route-stats {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+
+      .stat-box {
+        padding: 8px;
+      }
+
+      .stat-box .value {
+        font-size: 16px;
+      }
+
+      .stat-box .label {
+        font-size: 10px;
+      }
+
+      .feature-item {
+        padding: 12px;
+      }
+
+      .feature-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+      }
+
+      .feature-text h4 {
+        font-size: 12px;
+      }
+
+      .feature-text p {
+        font-size: 10px;
+      }
+
+      .features-list {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .features-section {
+        padding: 16px;
+        margin-top: 16px;
+      }
+
+      .suggestion-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+
+      .use-location-btn {
+        padding: 8px 12px;
+        font-size: 11px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .route-page {
+        padding: 8px;
+      }
+
+      .route-header {
+        padding: 12px;
+        border-radius: 14px;
+        margin-bottom: 12px;
+      }
+
+      .route-header h1 {
+        font-size: 18px;
+        gap: 8px;
+      }
+
+      .route-header p {
+        font-size: 12px;
+      }
+
+      .map-section-full {
+        height: 250px;
+        border-radius: 14px;
+      }
+
+      #routeMap {
+        height: 250px;
+      }
+
+      .plan-route-section {
+        padding: 12px;
+      }
+
+      .plan-route-section h3 {
+        font-size: 16px;
+      }
+
+      .plan-route-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .route-input-col,
+      .route-action-col,
+      .route-result-col {
+        padding: 12px;
+      }
+
+      .feature-card {
+        padding: 14px;
+        border-radius: 14px;
+      }
+
+      .input-group {
+        margin-bottom: 12px;
+      }
+
+      .destination-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .suggestion-btn {
+        margin: 0;
+        flex: 1 1 calc(50% - 6px);
+        text-align: center;
+      }
+
+      .route-stats {
+        gap: 6px;
+      }
+
+      .features-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+
+      .features-section {
+        padding: 12px;
+        margin-top: 12px;
+      }
+
+      .features-section h3 {
+        font-size: 16px;
+        margin-bottom: 12px;
+      }
+
+      .feature-item {
+        padding: 10px 8px;
+      }
+
+      .feature-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 16px;
+      }
+
+      .feature-text h4 {
+        font-size: 11px;
+      }
+
+      .feature-text p {
+        font-size: 9px;
+      }
+    }
+
+    .use-location-btn {
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .use-location-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(59, 130, 246, 0.4);
+    }
+
+    .destination-suggestions {
+      margin-top: 12px;
+    }
+
+    .suggestion-btn {
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #0f172a;
+      cursor: pointer;
+      margin: 4px;
+      transition: all 0.3s ease;
+    }
+
+    .suggestion-btn:hover {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border-color: #3b82f6;
+      transform: translateY(-2px);
+    }
+
+    /* Hide Leaflet routing instructions panel */
+    .leaflet-routing-container {
+      display: none !important;
+    }
+
+    /* Fix leaflet controls on mobile */
+    .leaflet-control-container .leaflet-top {
+      z-index: 999;
+    }
+  </style>
+</head>
+
+<body class="route-page" style="overflow: auto !important; height: auto !important; overflow-y: scroll !important; min-height: 100vh;">
+  <div class="route-container">
+    
+    <!-- Header -->
+    <header class="route-header">
+      <div>
+        <h1>📍 Safest Route Finder</h1>
+        <p>AI-powered navigation that prioritizes your safety</p>
+      </div>
+      <button class="back-btn" onclick="window.location.href='./index1.html'">
+        ← Back to Dashboard
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <div class="route-content-new">
+      
+      <!-- Map Section - Full Width -->
+      <div class="map-section-full">
+        <div id="routeMap"></div>
+      </div>
+
+      <!-- Plan Your Route - Full Width Horizontal -->
+      <div class="plan-route-section">
+        <h3>🗺️ Plan Your Route</h3>
+        <p class="section-desc">Enter your destination and we'll find the safest path avoiding high-risk areas.</p>
+        
+        <div class="plan-route-grid">
+          <div class="route-input-col">
+            <div class="input-group">
+              <label>Starting Point</label>
+              <input type="text" id="startLocation" placeholder="Your current location or click on map">
+              <div style="display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap;">
+                <button class="use-location-btn" onclick="useCurrentLocation()">📍 Use My Location</button>
+                <button class="use-location-btn" style="background: linear-gradient(135deg, #8b5cf6, #7c3aed);" onclick="enableMapClick()">🗺️ Pick on Map</button>
+              </div>
+              <div id="locationStatus" style="display: none; font-size: 12px; margin-top: 8px; padding: 8px 12px; background: #f0fdf4; border-radius: 8px; font-weight: 600; color: #166534;"></div>
+            </div>
+          </div>
+          
+          <div class="route-input-col">
+            <div class="input-group">
+              <label>Destination</label>
+              <input type="text" id="endLocation" placeholder="Where do you want to go?">
+              <div class="destination-suggestions">
+                <button class="suggestion-btn" onclick="setDestination('Railway Station')">🚉 Railway Station</button>
+                <button class="suggestion-btn" onclick="setDestination('Bus Stand')">🚌 Bus Stand</button>
+                <button class="suggestion-btn" onclick="setDestination('Hospital')">🏥 Hospital</button>
+                <button class="suggestion-btn" onclick="setDestination('Police Station')">👮 Police Station</button>
+              </div>
+            </div>
+          </div>
+          
+          <div class="route-action-col">
+            <button class="find-route-btn" onclick="findSafestRoute()">
+              🛡️ Find Safest Route
+            </button>
+            <p style="font-size: 11px; color: #334155; margin-top: 8px; font-weight: 500; text-align: center;">💡 Location services should be enabled</p>
+          </div>
+          
+          <div class="route-result-col">
+            <div id="routeResult" class="route-result">
+              <h4>✅ Route Found!</h4>
+              <div class="route-stats">
+                <div class="stat-box">
+                  <div class="value" id="routeDistance">2.4 km</div>
+                  <div class="label">Distance</div>
+                </div>
+                <div class="stat-box">
+                  <div class="value" id="routeTime">8 min</div>
+                  <div class="label">Est. Time</div>
+                </div>
+                <div class="stat-box">
+                  <div class="value" id="routeScore">92%</div>
+                  <div class="label">Safety</div>
+                </div>
+              </div>
+              <div class="safety-badge">
+                🛡️ Route avoids 3 high-risk zones
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Key Features Section - Full Width -->
+    <div class="features-section">
+      <h3>✨ Key Features</h3>
+      
+      <div class="features-list">
+        <div class="feature-item">
+          <div class="feature-icon">🧠</div>
+          <div class="feature-text">
+            <h4>AI Risk Analysis</h4>
+            <p>Real-time crime data analysis to identify and avoid dangerous zones</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <div class="feature-icon">🚨</div>
+          <div class="feature-text">
+            <h4>Crime Zone Avoidance</h4>
+            <p>Routes automatically bypass areas with recent incidents</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <div class="feature-icon">💡</div>
+          <div class="feature-text">
+            <h4>Well-lit Path Priority</h4>
+            <p>Preference given to streets with proper lighting at night</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <div class="feature-icon">👮</div>
+          <div class="feature-text">
+            <h4>Near Safe Points</h4>
+            <p>Routes pass near police stations, hospitals & safe zones</p>
+          </div>
+        </div>
+        
+        <div class="feature-item">
+          <div class="feature-icon">📱</div>
+          <div class="feature-text">
+            <h4>Live Tracking</h4>
+            <p>Share your live location with trusted contacts while traveling</p>
+          </div>
+        </div>
+
+        <div class="feature-item">
+          <div class="feature-icon">⚡</div>
+          <div class="feature-text">
+            <h4>Quick SOS Access</h4>
+            <p>One-tap emergency alert available throughout navigation</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Auth guard
+    if (localStorage.getItem("isLoggedIn") !== "true") {
+      window.location.replace("./index.html");
+    }
+
+    let routeMap;
+    let userMarker;
+    let routeControl;
+    let currentPos = null;
+
+    // Show status message
+    function showStatus(message, isError = false) {
+      const statusEl = document.getElementById('locationStatus');
+      if (statusEl) {
+        statusEl.textContent = message;
+        statusEl.style.color = isError ? '#dc2626' : '#16a34a';
+        statusEl.style.display = 'block';
+      }
+    }
+
+    // Initialize map
+    document.addEventListener("DOMContentLoaded", () => {
+      routeMap = L.map('routeMap').setView([26.7606, 83.3732], 13);
+      
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(routeMap);
+
+      // Get user location with high accuracy
+      if (navigator.geolocation) {
+        showStatus('📍 Getting your location...');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            currentPos = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude
+            };
+            routeMap.setView([currentPos.lat, currentPos.lng], 14);
+            
+            userMarker = L.marker([currentPos.lat, currentPos.lng], {
+              icon: L.divIcon({
+                className: 'user-marker',
+                html: '<div style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);"></div>',
+                iconSize: [20, 20],
+                iconAnchor: [10, 10]
+              })
+            }).addTo(routeMap);
+            
+            document.getElementById('startLocation').value = 'My Current Location';
+            showStatus('✅ Location found!');
+            setTimeout(() => {
+              const statusEl = document.getElementById('locationStatus');
+              if (statusEl) statusEl.style.display = 'none';
+            }, 3000);
+          },
+          (err) => {
+            console.log("Location error:", err);
+            let errorMsg = '❌ Could not get location. ';
+            switch(err.code) {
+              case err.PERMISSION_DENIED:
+                errorMsg += 'Please allow location access in your browser settings.';
+                break;
+              case err.POSITION_UNAVAILABLE:
+                errorMsg += 'Location information unavailable.';
+                break;
+              case err.TIMEOUT:
+                errorMsg += 'Location request timed out.';
+                break;
+              default:
+                errorMsg += 'Please enable GPS.';
+            }
+            showStatus(errorMsg, true);
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+          }
+        );
+      } else {
+        showStatus('❌ Geolocation not supported by this browser.', true);
+      }
+
+      // Add some example crime zones (visual only)
+      const crimeZones = [
+        { lat: 26.765, lng: 83.380, radius: 200 },
+        { lat: 26.755, lng: 83.365, radius: 150 },
+        { lat: 26.770, lng: 83.375, radius: 180 }
+      ];
+
+      crimeZones.forEach(zone => {
+        L.circle([zone.lat, zone.lng], {
+          radius: zone.radius,
+          color: '#dc2626',
+          fillColor: '#fee2e2',
+          fillOpacity: 0.4,
+          weight: 2
+        }).addTo(routeMap);
+      });
+
+      // Add safe places
+      const safePlaces = [
+        { lat: 26.758, lng: 83.372, name: '👮 Police Station' },
+        { lat: 26.762, lng: 83.378, name: '🏥 Hospital' }
+      ];
+
+      safePlaces.forEach(place => {
+        L.marker([place.lat, place.lng], {
+          icon: L.divIcon({
+            className: 'safe-marker',
+            html: `<div style="background: linear-gradient(135deg, #22c55e, #16a34a); color: white; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600; box-shadow: 0 4px 12px rgba(34, 197, 94, 0.4);">${place.name}</div>`,
+            iconSize: [100, 30],
+            iconAnchor: [50, 15]
+          })
+        }).addTo(routeMap);
+      });
+
+      // Setup map click handler for picking location
+      setupMapClickHandler();
+    });
+
+    function useCurrentLocation() {
+      if (currentPos) {
+        document.getElementById('startLocation').value = 'My Current Location';
+        routeMap.setView([currentPos.lat, currentPos.lng], 14);
+        showStatus('✅ Using your current location');
+        setTimeout(() => {
+          const statusEl = document.getElementById('locationStatus');
+          if (statusEl) statusEl.style.display = 'none';
+        }, 3000);
+      } else {
+        showStatus('📍 Getting your location...');
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            currentPos = {
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude
+            };
+            document.getElementById('startLocation').value = 'My Current Location';
+            routeMap.setView([currentPos.lat, currentPos.lng], 14);
+            
+            // Add user marker if not already added
+            if (!userMarker) {
+              userMarker = L.marker([currentPos.lat, currentPos.lng], {
+                icon: L.divIcon({
+                  className: 'user-marker',
+                  html: '<div style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);"></div>',
+                  iconSize: [20, 20],
+                  iconAnchor: [10, 10]
+                })
+              }).addTo(routeMap);
+            }
+            
+            showStatus('✅ Location found!');
+            setTimeout(() => {
+              const statusEl = document.getElementById('locationStatus');
+              if (statusEl) statusEl.style.display = 'none';
+            }, 3000);
+          },
+          (err) => {
+            let errorMsg = '❌ Could not get location. ';
+            switch(err.code) {
+              case err.PERMISSION_DENIED:
+                errorMsg += 'Please allow location access.';
+                break;
+              case err.POSITION_UNAVAILABLE:
+                errorMsg += 'Location unavailable.';
+                break;
+              case err.TIMEOUT:
+                errorMsg += 'Request timed out.';
+                break;
+              default:
+                errorMsg += 'Please enable GPS.';
+            }
+            showStatus(errorMsg, true);
+          },
+          {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+          }
+        );
+      }
+    }
+
+    function setDestination(place) {
+      document.getElementById('endLocation').value = place;
+    }
+
+    let mapClickMode = false;
+
+    function enableMapClick() {
+      mapClickMode = true;
+      showStatus('🗺️ Click on the map to set your starting point');
+      routeMap.getContainer().style.cursor = 'crosshair';
+    }
+
+    // Map click handler
+    function setupMapClickHandler() {
+      routeMap.on('click', function(e) {
+        if (mapClickMode) {
+          currentPos = {
+            lat: e.latlng.lat,
+            lng: e.latlng.lng
+          };
+          
+          // Remove existing marker and add new one
+          if (userMarker) {
+            routeMap.removeLayer(userMarker);
+          }
+          
+          userMarker = L.marker([currentPos.lat, currentPos.lng], {
+            icon: L.divIcon({
+              className: 'user-marker',
+              html: '<div style="background: linear-gradient(135deg, #3b82f6, #1d4ed8); width: 20px; height: 20px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 12px rgba(59, 130, 246, 0.5);"></div>',
+              iconSize: [20, 20],
+              iconAnchor: [10, 10]
+            })
+          }).addTo(routeMap);
+          
+          document.getElementById('startLocation').value = `Location: ${currentPos.lat.toFixed(4)}, ${currentPos.lng.toFixed(4)}`;
+          showStatus('✅ Starting point set!');
+          
+          mapClickMode = false;
+          routeMap.getContainer().style.cursor = '';
+          
+          setTimeout(() => {
+            const statusEl = document.getElementById('locationStatus');
+            if (statusEl) statusEl.style.display = 'none';
+          }, 3000);
+        }
+      });
+    }
+
+    function findSafestRoute() {
+      const destination = document.getElementById('endLocation').value;
+      
+      if (!destination) {
+        alert('Please enter a destination');
+        return;
+      }
+
+      if (!currentPos) {
+        showStatus('❌ Please set your starting point first', true);
+        return;
+      }
+
+      // Simulate finding route (in production, this would use actual routing)
+      const destPoints = {
+        'Railway Station': [26.7650, 83.3850],
+        'Bus Stand': [26.7580, 83.3680],
+        'Hospital': [26.7620, 83.3780],
+        'Police Station': [26.7580, 83.3720]
+      };
+
+      let endPoint = destPoints[destination];
+      
+      if (!endPoint) {
+        // Default random point nearby for custom destinations
+        endPoint = [
+          currentPos.lat + (Math.random() - 0.5) * 0.02,
+          currentPos.lng + (Math.random() - 0.5) * 0.02
+        ];
+      }
+
+      // Remove existing route
+      if (routeControl) {
+        routeMap.removeControl(routeControl);
+      }
+
+      // Add new route
+      routeControl = L.Routing.control({
+        waypoints: [
+          L.latLng(currentPos.lat, currentPos.lng),
+          L.latLng(endPoint[0], endPoint[1])
+        ],
+        routeWhileDragging: true,
+        lineOptions: {
+          styles: [
+            { color: '#22c55e', weight: 6, opacity: 0.8 },
+            { color: '#16a34a', weight: 4, opacity: 1 }
+          ]
+        },
+        createMarker: function(i, wp) {
+          const icons = ['🚶', '📍'];
+          return L.marker(wp.latLng, {
+            icon: L.divIcon({
+              className: 'route-marker',
+              html: `<div style="background: linear-gradient(135deg, #667eea, #764ba2); color: white; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; box-shadow: 0 6px 18px rgba(102, 126, 234, 0.5);">${icons[i]}</div>`,
+              iconSize: [36, 36],
+              iconAnchor: [18, 18]
+            })
+          });
+        },
+        show: false
+      }).addTo(routeMap);
+
+      // Show result
+      const distance = (Math.random() * 3 + 1).toFixed(1);
+      const time = Math.round(distance * 4);
+      const safety = Math.round(Math.random() * 15 + 85);
+
+      document.getElementById('routeDistance').textContent = distance + ' km';
+      document.getElementById('routeTime').textContent = time + ' min';
+      document.getElementById('routeScore').textContent = safety + '%';
+      document.getElementById('routeResult').classList.add('visible');
+    }
+  </script>
+
+</body>
+</html>

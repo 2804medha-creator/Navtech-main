@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Activated Help - ROUTERAKSHA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: white;
+    }
+    
+    .page-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .page-header {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .page-title {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .sos-btn-mini {
+      background: linear-gradient(135deg, #ff4757, #c0392b);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    
+    .sos-btn-mini:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+    }
+    
+    .page-content {
+      flex: 1;
+      padding: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    
+    /* Hero Section */
+    .hero-section {
+      text-align: center;
+      padding: 2rem 0 3rem;
+    }
+    
+    .hero-icon {
+      font-size: 80px;
+      margin-bottom: 1rem;
+    }
+    
+    .hero-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    
+    .hero-subtitle {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    
+    /* Voice Activation Card */
+    .voice-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .voice-main {
+      text-align: center;
+      padding: 2rem 0;
+    }
+    
+    .mic-container {
+      position: relative;
+      width: 150px;
+      height: 150px;
+      margin: 0 auto 2rem;
+    }
+    
+    .mic-btn {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(145deg, #2d3748, #1a202c);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 60px;
+      transition: all 0.3s ease;
+      position: relative;
+      z-index: 2;
+    }
+    
+    .mic-btn:hover {
+      transform: scale(1.05);
+    }
+    
+    .mic-btn.listening {
+      background: linear-gradient(145deg, #ff4757, #c0392b);
+      animation: pulse-glow 1.5s infinite;
+    }
+    
+    @keyframes pulse-glow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); }
+      50% { box-shadow: 0 0 0 30px rgba(255, 71, 87, 0); }
+    }
+    
+    .ripple {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 71, 87, 0.5);
+      opacity: 0;
+    }
+    
+    .mic-btn.listening ~ .ripple {
+      animation: ripple 1.5s infinite;
+    }
+    
+    .ripple:nth-child(2) { animation-delay: 0.5s; }
+    .ripple:nth-child(3) { animation-delay: 1s; }
+    
+    @keyframes ripple {
+      0% { width: 150px; height: 150px; opacity: 1; }
+      100% { width: 300px; height: 300px; opacity: 0; }
+    }
+    
+    .status-text {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 0.5rem;
+    }
+    
+    .status-text.listening { color: #ff4757; }
+    .status-text.detected { color: #2ed573; }
+    
+    .heard-text {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.95rem;
+      min-height: 24px;
+    }
+    
+    /* Phrases Section */
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .phrase-grid {
+      display: grid;
+      gap: 1rem;
+    }
+    
+    .phrase-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .phrase-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .phrase-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+    
+    .phrase-icon.direct { background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(102, 126, 234, 0.1)); }
+    .phrase-icon.secret { background: linear-gradient(135deg, rgba(255, 71, 87, 0.3), rgba(255, 71, 87, 0.1)); }
+    
+    .phrase-text {
+      font-size: 1rem;
+      color: white;
+    }
+    
+    .phrase-type {
+      font-size: 0.75rem;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+    
+    .phrase-type.direct { background: rgba(102, 126, 234, 0.2); color: #667eea; }
+    .phrase-type.secret { background: rgba(255, 71, 87, 0.2); color: #ff4757; }
+    
+    /* Custom Phrase */
+    .custom-phrase-section {
+      margin-top: 1.5rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .input-group {
+      margin-bottom: 1rem;
+    }
+    
+    .input-group label {
+      display: block;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 0.5rem;
+    }
+    
+    .input-group input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .input-group input:focus {
+      outline: none;
+      border-color: #ff4757;
+    }
+    
+    .input-group input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .save-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #ff4757, #c0392b);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 71, 87, 0.3);
+    }
+    
+    /* Alert Triggered */
+    .alert-triggered {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 71, 87, 0.95);
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      animation: alertFlash 0.5s ease;
+    }
+    
+    .alert-triggered.show {
+      display: flex;
+    }
+    
+    @keyframes alertFlash {
+      0%, 50% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    
+    .alert-icon {
+      font-size: 100px;
+      animation: shake 0.5s infinite;
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    .alert-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 1rem 0;
+    }
+    
+    .alert-message {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      text-align: center;
+      max-width: 300px;
+      line-height: 1.6;
+    }
+    
+    .cancel-alert-btn {
+      margin-top: 2rem;
+      padding: 15px 40px;
+      background: white;
+      color: #ff4757;
+      border: none;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .cancel-alert-btn:hover {
+      transform: scale(1.05);
+    }
+    
+    /* Tips */
+    .tips-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.5rem;
+    }
+    
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 0.75rem 0;
+    }
+    
+    .tip-icon {
+      font-size: 20px;
+    }
+    
+    .tip-text {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    
+    /* Browser Support Warning */
+    .browser-warning {
+      background: rgba(255, 193, 7, 0.15);
+      border: 1px solid rgba(255, 193, 7, 0.3);
+      border-radius: 14px;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      display: none;
+    }
+    
+    .browser-warning.show {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    
+    .browser-warning-icon {
+      font-size: 24px;
+    }
+    
+    .browser-warning-text {
+      color: #ffc107;
+      font-size: 0.9rem;
+    }
+    
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .page-header {
+        padding: 0.75rem 1rem;
+      }
+      
+      .back-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.8rem;
+      }
+      
+      .page-title {
+        font-size: 1.1rem;
+      }
+      
+      .sos-btn-mini {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+      }
+      
+      .page-content {
+        padding: 1rem;
+      }
+      
+      .hero-section {
+        padding: 1rem 0 1.5rem;
+      }
+      
+      .hero-icon {
+        font-size: 50px;
+      }
+      
+      .hero-title {
+        font-size: 1.5rem;
+      }
+      
+      .hero-subtitle {
+        font-size: 0.9rem;
+        padding: 0 0.5rem;
+      }
+      
+      .mic-btn {
+        width: 120px;
+        height: 120px;
+        font-size: 50px;
+      }
+      
+      .mic-container {
+        width: 120px;
+        height: 120px;
+        margin-bottom: 1.5rem;
+      }
+      
+      .status-text {
+        font-size: 1rem;
+      }
+      
+      .voice-card {
+        padding: 1.25rem;
+        border-radius: 18px;
+      }
+      
+      .section-title {
+        font-size: 1.1rem;
+      }
+      
+      .phrase-grid {
+        gap: 0.75rem;
+      }
+      
+      .phrase-item {
+        padding: 0.85rem 1rem;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+      }
+      
+      .phrase-content {
+        gap: 10px;
+      }
+      
+      .phrase-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 18px;
+      }
+      
+      .phrase-text {
+        font-size: 0.9rem;
+      }
+      
+      .custom-phrase-section {
+        margin-top: 1.25rem;
+        padding-top: 1.25rem;
+      }
+      
+      .input-group input {
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+      
+      .save-btn {
+        padding: 12px;
+        font-size: 0.95rem;
+      }
+      
+      .tips-card {
+        padding: 1.25rem;
+        border-radius: 18px;
+      }
+      
+      .tip-item {
+        padding: 0.5rem 0;
+      }
+      
+      .tip-text {
+        font-size: 0.85rem;
+      }
+      
+      /* Alert Screen - Mobile */
+      .alert-triggered .alert-icon {
+        font-size: 70px;
+      }
+      
+      .alert-triggered .alert-title {
+        font-size: 1.5rem;
+      }
+      
+      .alert-triggered .alert-message {
+        font-size: 0.95rem;
+        padding: 0 1rem;
+      }
+      
+      .cancel-alert-btn {
+        padding: 12px 30px;
+        font-size: 0.9rem;
+      }
+    }
+    
+    @media (max-width: 380px) {
+      .page-header {
+        padding: 0.5rem;
+      }
+      
+      .page-title {
+        font-size: 0.95rem;
+      }
+      
+      .hero-title {
+        font-size: 1.3rem;
+      }
+      
+      .mic-btn {
+        width: 100px;
+        height: 100px;
+        font-size: 40px;
+      }
+      
+      .mic-container {
+        width: 100px;
+        height: 100px;
+      }
+      
+      .voice-card {
+        padding: 1rem;
+      }
+      
+      .phrase-item {
+        padding: 0.75rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-container">
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-left">
+        <a href="index1.html" class="back-btn">← Back</a>
+        <h1 class="page-title">🎙️ Voice Help</h1>
+      </div>
+      <a href="emergency.html" class="sos-btn-mini">🆘 SOS</a>
+    </header>
+
+    <!-- Content -->
+    <main class="page-content">
+      <!-- Hero -->
+      <section class="hero-section">
+        <div class="hero-icon">🎙️</div>
+        <h1 class="hero-title">Voice Activated Secret Help</h1>
+        <p class="hero-subtitle">Say a secret phrase or command to silently trigger emergency alerts</p>
+      </section>
+
+      <!-- Browser Warning -->
+      <div class="browser-warning" id="browserWarning">
+        <span class="browser-warning-icon">⚠️</span>
+        <span class="browser-warning-text">Voice recognition requires Chrome, Edge, or Safari. Please use a supported browser.</span>
+      </div>
+
+      <!-- Voice Activation -->
+      <div class="voice-card">
+        <div class="voice-main">
+          <div class="mic-container">
+            <button class="mic-btn" id="micBtn" onclick="toggleListening()">🎤</button>
+            <div class="ripple"></div>
+            <div class="ripple"></div>
+            <div class="ripple"></div>
+          </div>
+          <p class="status-text" id="statusText">Tap to start listening</p>
+          <p class="heard-text" id="heardText"></p>
+        </div>
+
+        <!-- Trigger Phrases -->
+        <div class="section-title">🗣️ Trigger Phrases</div>
+        <div class="phrase-grid" id="phraseList">
+          <div class="phrase-item">
+            <div class="phrase-content">
+              <div class="phrase-icon direct">🎯</div>
+              <span class="phrase-text">"Route Raksha start safe mode"</span>
+            </div>
+            <span class="phrase-type direct">Direct</span>
+          </div>
+          <div class="phrase-item">
+            <div class="phrase-content">
+              <div class="phrase-icon direct">🆘</div>
+              <span class="phrase-text">"Route Raksha help me"</span>
+            </div>
+            <span class="phrase-type direct">Direct</span>
+          </div>
+          <div class="phrase-item">
+            <div class="phrase-content">
+              <div class="phrase-icon secret">🔒</div>
+              <span class="phrase-text">"I forgot my charger"</span>
+            </div>
+            <span class="phrase-type secret">Secret</span>
+          </div>
+          <div class="phrase-item">
+            <div class="phrase-content">
+              <div class="phrase-icon secret">🔒</div>
+              <span class="phrase-text">"Call mom about dinner"</span>
+            </div>
+            <span class="phrase-type secret">Secret</span>
+          </div>
+        </div>
+
+        <!-- Custom Phrase -->
+        <div class="custom-phrase-section">
+          <div class="section-title">➕ Add Custom Secret Phrase</div>
+          <div class="input-group">
+            <label>Your secret phrase (something you'd say naturally)</label>
+            <input type="text" id="customPhrase" placeholder="e.g., 'I need to get groceries'">
+          </div>
+          <button class="save-btn" onclick="saveCustomPhrase()">💾 Save Secret Phrase</button>
+        </div>
+      </div>
+
+      <!-- Tips -->
+      <div class="tips-card">
+        <div class="section-title">💡 How It Works</div>
+        <div class="tip-item">
+          <span class="tip-icon">🎤</span>
+          <span class="tip-text"><strong>Always Listening:</strong> When enabled, the app listens in the background for your trigger phrases.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">🤫</span>
+          <span class="tip-text"><strong>Secret Phrases:</strong> Use natural-sounding phrases that won't alert someone threatening you.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">🚨</span>
+          <span class="tip-text"><strong>Silent Alert:</strong> When triggered, emergency contacts receive your location without any visible notification.</span>
+        </div>
+        <div class="tip-item">
+          <span class="tip-icon">📍</span>
+          <span class="tip-text"><strong>Location Shared:</strong> Your exact GPS coordinates are sent to all emergency contacts.</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Alert Triggered Screen -->
+  <div class="alert-triggered" id="alertScreen">
+    <div class="alert-icon">🚨</div>
+    <h1 class="alert-title">HELP TRIGGERED!</h1>
+    <p class="alert-message">
+      Emergency contacts have been alerted with your location.
+      <br><br>
+      Stay calm. Help is on the way.
+    </p>
+    <button class="cancel-alert-btn" onclick="cancelAlert()">❌ Cancel Alert (I'm Safe)</button>
+  </div>
+
+  <script>
+    // Check browser support
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition;
+    let isListening = false;
+    
+    // Default phrases
+    let triggerPhrases = [
+      { phrase: 'route raksha start safe mode', type: 'direct' },
+      { phrase: 'route raksha help me', type: 'direct' },
+      { phrase: 'i forgot my charger', type: 'secret' },
+      { phrase: 'call mom about dinner', type: 'secret' }
+    ];
+    
+    // Load custom phrases from localStorage
+    const savedPhrases = JSON.parse(localStorage.getItem('customSecretPhrases')) || [];
+    savedPhrases.forEach(p => {
+      triggerPhrases.push({ phrase: p.toLowerCase(), type: 'secret' });
+    });
+    
+    // Initialize
+    if (!SpeechRecognition) {
+      document.getElementById('browserWarning').classList.add('show');
+      document.getElementById('micBtn').disabled = true;
+      document.getElementById('statusText').textContent = 'Voice recognition not supported';
+    } else {
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = 'en-US';
+      
+      recognition.onresult = (event) => {
+        let transcript = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        
+        const heardText = document.getElementById('heardText');
+        heardText.textContent = `Heard: "${transcript}"`;
+        
+        // Check for trigger phrases
+        const lowerTranscript = transcript.toLowerCase().trim();
+        
+        for (const trigger of triggerPhrases) {
+          if (lowerTranscript.includes(trigger.phrase)) {
+            triggerEmergency(trigger.phrase, trigger.type);
+            break;
+          }
+        }
+      };
+      
+      recognition.onerror = (event) => {
+        console.error('Speech recognition error:', event.error);
+        if (event.error === 'not-allowed') {
+          document.getElementById('statusText').textContent = 'Microphone access denied';
+        }
+      };
+      
+      recognition.onend = () => {
+        // Restart if still supposed to be listening
+        if (isListening) {
+          recognition.start();
+        }
+      };
+    }
+    
+    function toggleListening() {
+      if (!recognition) return;
+      
+      const micBtn = document.getElementById('micBtn');
+      const statusText = document.getElementById('statusText');
+      
+      if (isListening) {
+        // Stop listening
+        isListening = false;
+        recognition.stop();
+        micBtn.classList.remove('listening');
+        statusText.textContent = 'Tap to start listening';
+        statusText.classList.remove('listening');
+        document.getElementById('heardText').textContent = '';
+      } else {
+        // Start listening
+        isListening = true;
+        recognition.start();
+        micBtn.classList.add('listening');
+        statusText.textContent = 'Listening for trigger phrases...';
+        statusText.classList.add('listening');
+      }
+    }
+    
+    function triggerEmergency(phrase, type) {
+      // Stop listening
+      isListening = false;
+      recognition.stop();
+      document.getElementById('micBtn').classList.remove('listening');
+      document.getElementById('statusText').textContent = 'DISTRESS DETECTED!';
+      document.getElementById('statusText').classList.add('detected');
+      
+      // Show alert screen
+      document.getElementById('alertScreen').classList.add('show');
+      
+      // Get location and send alert
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            
+            // In a real app, this would send to emergency contacts
+            console.log(`EMERGENCY ALERT TRIGGERED!`);
+            console.log(`Phrase: "${phrase}" (${type})`);
+            console.log(`Location: ${lat}, ${lng}`);
+            console.log(`Google Maps: https://maps.google.com/?q=${lat},${lng}`);
+            
+            // Save to localStorage for demo
+            localStorage.setItem('lastEmergencyAlert', JSON.stringify({
+              phrase: phrase,
+              type: type,
+              location: { lat, lng },
+              time: new Date().toISOString()
+            }));
+          },
+          (error) => {
+            console.error('Could not get location:', error);
+          }
+        );
+      }
+      
+      // Vibrate if supported
+      if (navigator.vibrate) {
+        navigator.vibrate([200, 100, 200, 100, 200]);
+      }
+    }
+    
+    function cancelAlert() {
+      document.getElementById('alertScreen').classList.remove('show');
+      document.getElementById('statusText').textContent = 'Tap to start listening';
+      document.getElementById('statusText').classList.remove('listening', 'detected');
+      document.getElementById('heardText').textContent = '';
+      
+      // In a real app, notify contacts that user is safe
+      alert('Alert cancelled. Your contacts would be notified that you are safe.');
+    }
+    
+    function saveCustomPhrase() {
+      const input = document.getElementById('customPhrase');
+      const phrase = input.value.trim();
+      
+      if (!phrase) {
+        alert('Please enter a secret phrase');
+        return;
+      }
+      
+      if (phrase.length < 3) {
+        alert('Phrase is too short. Enter at least 3 words.');
+        return;
+      }
+      
+      // Save to localStorage
+      const savedPhrases = JSON.parse(localStorage.getItem('customSecretPhrases')) || [];
+      if (!savedPhrases.includes(phrase.toLowerCase())) {
+        savedPhrases.push(phrase.toLowerCase());
+        localStorage.setItem('customSecretPhrases', JSON.stringify(savedPhrases));
+        
+        // Add to active phrases
+        triggerPhrases.push({ phrase: phrase.toLowerCase(), type: 'secret' });
+        
+        // Update UI
+        const phraseList = document.getElementById('phraseList');
+        const newItem = document.createElement('div');
+        newItem.className = 'phrase-item';
+        newItem.innerHTML = `
+          <div class="phrase-content">
+            <div class="phrase-icon secret">🔒</div>
+            <span class="phrase-text">"${phrase}"</span>
+          </div>
+          <span class="phrase-type secret">Secret</span>
+        `;
+        phraseList.appendChild(newItem);
+        
+        input.value = '';
+        alert('✅ Secret phrase saved! Say this phrase while listening to trigger emergency alert.');
+      } else {
+        alert('This phrase already exists.');
+      }
+    }
+    
+    // Render saved custom phrases on load
+    function renderSavedPhrases() {
+      const savedPhrases = JSON.parse(localStorage.getItem('customSecretPhrases')) || [];
+      const phraseList = document.getElementById('phraseList');
+      
+      savedPhrases.forEach(phrase => {
+        const newItem = document.createElement('div');
+        newItem.className = 'phrase-item';
+        newItem.innerHTML = `
+          <div class="phrase-content">
+            <div class="phrase-icon secret">🔒</div>
+            <span class="phrase-text">"${phrase}"</span>
+          </div>
+          <span class="phrase-type secret">Custom</span>
+        `;
+        phraseList.appendChild(newItem);
+      });
+    }
+    
+    renderSavedPhrases();
+  </script>
+</body>
+
+</html>

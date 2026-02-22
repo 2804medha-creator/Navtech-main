@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Safety Map - ROUTERAKSHA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      font-family: 'Inter', sans-serif;
+    }
+    .page-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .page-header {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+    }
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .page-title {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .page-content {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 350px;
+      gap: 1rem;
+      padding: 1rem;
+    }
+    .map-container {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    #map {
+      width: 100%;
+      height: 100%;
+      min-height: 500px;
+    }
+    .sidebar-panel {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .panel-title {
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 10px;
+      margin-bottom: 0.5rem;
+    }
+    .legend-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+    }
+    .legend-dot.red { background: #ff4757; }
+    .legend-dot.orange { background: #ffa502; }
+    .legend-dot.green { background: #2ed573; }
+    .legend-dot.blue { background: #3742fa; }
+    .legend-text {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+    }
+    .stats-card {
+      background: linear-gradient(135deg, rgba(46, 213, 115, 0.2), rgba(46, 213, 115, 0.1));
+      border: 1px solid rgba(46, 213, 115, 0.3);
+      border-radius: 15px;
+      padding: 1.25rem;
+      text-align: center;
+    }
+    .stats-value {
+      color: #2ed573;
+      font-size: 2rem;
+      font-weight: 700;
+    }
+    .stats-label {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.85rem;
+    }
+    .map-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    .map-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .map-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .map-btn.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-color: transparent;
+    }
+    .info-text {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .sos-btn-mini {
+      background: linear-gradient(135deg, #ff4757, #c0392b);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .sos-btn-mini:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+    }
+    @media (max-width: 900px) {
+      .page-content {
+        grid-template-columns: 1fr;
+      }
+      .sidebar-panel {
+        order: -1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-container">
+    
+    <!-- HEADER -->
+    <header class="page-header">
+      <div class="header-left">
+        <button class="back-btn" onclick="window.location.href='./index1.html'">← Back to Dashboard</button>
+        <h1 class="page-title">🗺️ Safety Map</h1>
+      </div>
+      <button class="sos-btn-mini" onclick="window.location.href='./emergency.html'">🆘 SOS</button>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="page-content">
+      
+      <!-- MAP -->
+      <div class="map-container">
+        <div id="map"></div>
+      </div>
+
+      <!-- SIDEBAR -->
+      <div class="sidebar-panel">
+        
+        <div>
+          <h3 class="panel-title">🧠 AI Safety Analysis</h3>
+          <p class="info-text">Real-time monitoring is active. The map shows risk levels and safe zones in your area.</p>
+        </div>
+
+        <div>
+          <h3 class="panel-title">Map Legend</h3>
+          <div class="legend-item">
+            <span class="legend-dot red"></span>
+            <span class="legend-text">High-Risk Zone</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot orange"></span>
+            <span class="legend-text">Moderate Risk</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot green"></span>
+            <span class="legend-text">Safe Zone</span>
+          </div>
+          <div class="legend-item">
+            <span class="legend-dot blue"></span>
+            <span class="legend-text">Police Station / Help Point</span>
+          </div>
+        </div>
+
+        <div class="stats-card">
+          <div class="stats-value" id="areaRisk">Safe</div>
+          <div class="stats-label">Current Area Status</div>
+        </div>
+
+        <div>
+          <h3 class="panel-title">Map Controls</h3>
+          <div class="map-controls">
+            <button class="map-btn active" id="btnShowRisk">🔴 Show Risk Zones</button>
+            <button class="map-btn" id="btnShowSafe">🟢 Show Safe Places</button>
+            <button class="map-btn" id="btnShowPolice">🚓 Show Police Stations</button>
+            <button class="map-btn" id="btnMyLocation">📍 My Location</button>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="panel-title">Quick Actions</h3>
+          <div class="map-controls">
+            <button class="map-btn" onclick="window.location.href='./route.html'">📍 Plan Safe Route</button>
+            <button class="map-btn" onclick="window.location.href='./share-location.html'">📢 Share My Location</button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Initialize map
+    let map;
+    let userMarker = null;
+
+    function initMap() {
+      map = L.map('map').setView([28.6139, 77.2090], 13); // Default: Delhi
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+
+      // Try to get user location
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            map.setView([latitude, longitude], 15);
+            
+            userMarker = L.marker([latitude, longitude], {
+              icon: L.divIcon({
+                className: 'user-marker',
+                html: '<div style="width:24px;height:24px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:50%;border:3px solid white;box-shadow:0 2px 10px rgba(0,0,0,0.3);"></div>'
+              })
+            }).addTo(map).bindPopup('📍 Your Location').openPopup();
+
+            // Add demo risk zones
+            addDemoZones(latitude, longitude);
+          },
+          (error) => {
+            console.log('Location error:', error);
+            addDemoZones(28.6139, 77.2090);
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      } else {
+        addDemoZones(28.6139, 77.2090);
+      }
+    }
+
+    function addDemoZones(lat, lng) {
+      // High risk zone (red)
+      L.circle([lat + 0.01, lng - 0.01], {
+        color: '#ff4757',
+        fillColor: '#ff4757',
+        fillOpacity: 0.3,
+        radius: 300
+      }).addTo(map).bindPopup('⚠️ High Risk Zone - Reported incidents');
+
+      // Moderate risk (orange)
+      L.circle([lat - 0.008, lng + 0.012], {
+        color: '#ffa502',
+        fillColor: '#ffa502',
+        fillOpacity: 0.25,
+        radius: 250
+      }).addTo(map).bindPopup('⚡ Moderate Risk - Stay alert');
+
+      // Safe zone (green)
+      L.circle([lat + 0.005, lng + 0.008], {
+        color: '#2ed573',
+        fillColor: '#2ed573',
+        fillOpacity: 0.2,
+        radius: 400
+      }).addTo(map).bindPopup('✅ Safe Zone - Well monitored area');
+
+      // Police station (blue marker)
+      L.marker([lat - 0.003, lng - 0.005], {
+        icon: L.divIcon({
+          className: 'police-marker',
+          html: '<div style="width:30px;height:30px;background:#3742fa;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid white;box-shadow:0 2px 10px rgba(0,0,0,0.3);font-size:14px;">🚓</div>'
+        })
+      }).addTo(map).bindPopup('🚓 Police Station - 24/7 Help Available');
+    }
+
+    // Event listeners
+    document.getElementById('btnMyLocation').addEventListener('click', function() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (position) => {
+            const { latitude, longitude } = position.coords;
+            map.setView([latitude, longitude], 16);
+            if (userMarker) {
+              userMarker.openPopup();
+            }
+          },
+          (error) => {
+            alert('Could not get your location. Please enable location services.');
+          }
+        );
+      }
+    });
+
+    // Initialize
+    document.addEventListener('DOMContentLoaded', initMap);
+  </script>
+
+</body>
+
+</html>

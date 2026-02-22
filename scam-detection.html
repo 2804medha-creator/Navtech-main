@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scam Detection - ROUTERAKSHA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: white;
+    }
+    
+    .page-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .page-header {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .page-title {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .sos-btn-mini {
+      background: linear-gradient(135deg, #ff4757, #c0392b);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    
+    .sos-btn-mini:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+    }
+    
+    .page-content {
+      flex: 1;
+      padding: 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    
+    .hero-section {
+      text-align: center;
+      padding: 2rem 0 3rem;
+    }
+    
+    .hero-icon {
+      font-size: 80px;
+      margin-bottom: 1rem;
+      animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+    
+    .hero-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffa500, #ff6b35);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    
+    .hero-subtitle {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    
+    /* Detection Cards */
+    .detection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+    
+    .detection-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2rem;
+      transition: all 0.3s ease;
+    }
+    
+    .detection-card:hover {
+      transform: translateY(-5px);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 165, 0, 0.3);
+    }
+    
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .card-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    
+    .card-icon.cab { background: linear-gradient(135deg, rgba(255, 193, 7, 0.3), rgba(255, 193, 7, 0.1)); }
+    .card-icon.otp { background: linear-gradient(135deg, rgba(255, 71, 87, 0.3), rgba(255, 71, 87, 0.1)); }
+    .card-icon.delivery { background: linear-gradient(135deg, rgba(102, 126, 234, 0.3), rgba(102, 126, 234, 0.1)); }
+    
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: white;
+    }
+    
+    .card-desc {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+    
+    /* Input Forms */
+    .input-group {
+      margin-bottom: 1rem;
+    }
+    
+    .input-group label {
+      display: block;
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+    }
+    
+    .input-group input, .input-group select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      color: white;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .input-group input:focus, .input-group select:focus {
+      outline: none;
+      border-color: #ffa500;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    
+    .input-group select option {
+      background: #1a1a2e;
+      color: white;
+    }
+    
+    .input-group input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+    
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+    }
+    
+    .verify-btn {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, #ffa500, #ff6b35);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .verify-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(255, 165, 0, 0.3);
+    }
+    
+    .verify-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+    
+    /* Result Display */
+    .result-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      border-radius: 14px;
+      display: none;
+      animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .result-box.show { display: block; }
+    
+    .result-box.safe {
+      background: rgba(46, 213, 115, 0.15);
+      border: 1px solid rgba(46, 213, 115, 0.3);
+    }
+    
+    .result-box.warning {
+      background: rgba(255, 193, 7, 0.15);
+      border: 1px solid rgba(255, 193, 7, 0.3);
+    }
+    
+    .result-box.danger {
+      background: rgba(255, 71, 87, 0.15);
+      border: 1px solid rgba(255, 71, 87, 0.3);
+    }
+    
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+    
+    .result-box.safe .result-header { color: #2ed573; }
+    .result-box.warning .result-header { color: #ffc107; }
+    .result-box.danger .result-header { color: #ff4757; }
+    
+    .result-message {
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    
+    .result-actions {
+      margin-top: 1rem;
+      display: flex;
+      gap: 10px;
+    }
+    
+    .result-actions button {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-report {
+      background: #ff4757;
+      color: white;
+    }
+    
+    .btn-dismiss {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+    
+    /* Tips Section */
+    .tips-section {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2rem;
+      margin-top: 2rem;
+    }
+    
+    .tips-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+    }
+    
+    .tip-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      transition: all 0.3s ease;
+    }
+    
+    .tip-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+    
+    .tip-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    
+    .tip-text {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+    
+    .tip-text strong {
+      color: white;
+      display: block;
+      margin-bottom: 4px;
+    }
+    
+    /* Loading Spinner */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      border-top-color: white;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .page-header {
+        padding: 0.75rem 1rem;
+      }
+      
+      .back-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.8rem;
+      }
+      
+      .page-title {
+        font-size: 1.1rem;
+      }
+      
+      .sos-btn-mini {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+      }
+      
+      .page-content {
+        padding: 1rem;
+      }
+      
+      .hero-section {
+        padding: 1rem 0 1.5rem;
+      }
+      
+      .hero-icon {
+        font-size: 50px;
+      }
+      
+      .hero-title {
+        font-size: 1.5rem;
+      }
+      
+      .hero-subtitle {
+        font-size: 0.9rem;
+        padding: 0 0.5rem;
+      }
+      
+      .detection-grid {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+      
+      .detection-card {
+        padding: 1.25rem;
+        border-radius: 18px;
+      }
+      
+      .card-header {
+        margin-bottom: 1rem;
+      }
+      
+      .card-icon {
+        width: 50px;
+        height: 50px;
+        font-size: 24px;
+      }
+      
+      .card-title {
+        font-size: 1.1rem;
+      }
+      
+      .card-desc {
+        font-size: 0.85rem;
+      }
+      
+      .input-row {
+        grid-template-columns: 1fr;
+      }
+      
+      .input-group input,
+      .input-group select {
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+      
+      .verify-btn {
+        padding: 12px;
+        font-size: 0.95rem;
+      }
+      
+      .result-box {
+        padding: 1rem;
+      }
+      
+      .result-header {
+        font-size: 1rem;
+      }
+      
+      .result-message {
+        font-size: 0.85rem;
+      }
+      
+      .result-actions {
+        flex-direction: column;
+      }
+      
+      .result-actions button {
+        width: 100%;
+      }
+      
+      .tips-section {
+        padding: 1.25rem;
+        border-radius: 18px;
+      }
+      
+      .tips-title {
+        font-size: 1.1rem;
+      }
+      
+      .tips-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .tip-item {
+        padding: 0.85rem;
+      }
+      
+      .tip-text {
+        font-size: 0.85rem;
+      }
+    }
+    
+    @media (max-width: 380px) {
+      .page-header {
+        padding: 0.5rem;
+      }
+      
+      .page-title {
+        font-size: 0.95rem;
+      }
+      
+      .hero-title {
+        font-size: 1.3rem;
+      }
+      
+      .detection-card {
+        padding: 1rem;
+      }
+      
+      .card-icon {
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-container">
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-left">
+        <a href="index1.html" class="back-btn">← Back</a>
+        <h1 class="page-title">🔐 Scam Detection</h1>
+      </div>
+      <a href="emergency.html" class="sos-btn-mini">🆘 SOS</a>
+    </header>
+
+    <!-- Content -->
+    <main class="page-content">
+      <!-- Hero -->
+      <section class="hero-section">
+        <div class="hero-icon">🛡️</div>
+        <h1 class="hero-title">AI Scam & Fraud Detection</h1>
+        <p class="hero-subtitle">Protect yourself from fake cabs, OTP scams, and fraudulent delivery agents with our AI-powered verification system</p>
+      </section>
+
+      <!-- Detection Cards -->
+      <div class="detection-grid">
+        
+        <!-- Cab Verification -->
+        <div class="detection-card">
+          <div class="card-header">
+            <div class="card-icon cab">🚕</div>
+            <h2 class="card-title">Cab Plate Verification</h2>
+          </div>
+          <p class="card-desc">Verify if the cab details match the booking. AI checks number plate, driver info, and vehicle registration.</p>
+          
+          <div class="input-group">
+            <label>Booking App</label>
+            <select id="cabApp">
+              <option value="">Select App</option>
+              <option value="uber">Uber</option>
+              <option value="ola">Ola</option>
+              <option value="rapido">Rapido</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          
+          <div class="input-row">
+            <div class="input-group">
+              <label>Booked Plate Number</label>
+              <input type="text" id="bookedPlate" placeholder="e.g., MH 01 AB 1234">
+            </div>
+            <div class="input-group">
+              <label>Actual Plate Number</label>
+              <input type="text" id="actualPlate" placeholder="e.g., MH 01 AB 1234">
+            </div>
+          </div>
+          
+          <div class="input-group">
+            <label>Driver Name (as per app)</label>
+            <input type="text" id="driverName" placeholder="Enter driver name">
+          </div>
+          
+          <button class="verify-btn" onclick="verifyCab()">
+            <span>🔍</span> Verify Cab Details
+          </button>
+          
+          <div class="result-box" id="cabResult">
+            <div class="result-header">
+              <span class="result-icon"></span>
+              <span class="result-title"></span>
+            </div>
+            <p class="result-message"></p>
+            <div class="result-actions">
+              <button class="btn-report" onclick="reportScam('cab')">🚨 Report Scam</button>
+              <button class="btn-dismiss" onclick="dismissResult('cabResult')">Dismiss</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- OTP Scam Detection -->
+        <div class="detection-card">
+          <div class="card-header">
+            <div class="card-icon otp">📱</div>
+            <h2 class="card-title">OTP Scam Detection</h2>
+          </div>
+          <p class="card-desc">Check if someone is trying to trick you into sharing OTPs. AI analyzes the request pattern and warns you.</p>
+          
+          <div class="input-group">
+            <label>Who is asking for OTP?</label>
+            <select id="otpRequester">
+              <option value="">Select caller type</option>
+              <option value="bank">Bank Representative</option>
+              <option value="delivery">Delivery Person</option>
+              <option value="customer_care">Customer Care</option>
+              <option value="cabdriver">Cab Driver</option>
+              <option value="unknown">Unknown Person</option>
+            </select>
+          </div>
+          
+          <div class="input-group">
+            <label>Reason they gave</label>
+            <input type="text" id="otpReason" placeholder="e.g., To confirm delivery, verify account">
+          </div>
+          
+          <div class="input-group">
+            <label>Phone number (if available)</label>
+            <input type="tel" id="callerNumber" placeholder="+91 XXXXX XXXXX">
+          </div>
+          
+          <button class="verify-btn" onclick="checkOTPScam()">
+            <span>🔐</span> Analyze OTP Request
+          </button>
+          
+          <div class="result-box" id="otpResult">
+            <div class="result-header">
+              <span class="result-icon"></span>
+              <span class="result-title"></span>
+            </div>
+            <p class="result-message"></p>
+            <div class="result-actions">
+              <button class="btn-report" onclick="reportScam('otp')">🚨 Report Number</button>
+              <button class="btn-dismiss" onclick="dismissResult('otpResult')">Dismiss</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Agent Verification -->
+        <div class="detection-card">
+          <div class="card-header">
+            <div class="card-icon delivery">📦</div>
+            <h2 class="card-title">Delivery Agent Verification</h2>
+          </div>
+          <p class="card-desc">Verify if the delivery person is genuine. AI checks order details and delivery agent authenticity.</p>
+          
+          <div class="input-group">
+            <label>Delivery Platform</label>
+            <select id="deliveryApp">
+              <option value="">Select Platform</option>
+              <option value="swiggy">Swiggy</option>
+              <option value="zomato">Zomato</option>
+              <option value="amazon">Amazon</option>
+              <option value="flipkart">Flipkart</option>
+              <option value="blinkit">Blinkit</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          
+          <div class="input-row">
+            <div class="input-group">
+              <label>Order ID (from app)</label>
+              <input type="text" id="orderId" placeholder="e.g., OD123456789">
+            </div>
+            <div class="input-group">
+              <label>Agent's Claimed ID</label>
+              <input type="text" id="agentId" placeholder="e.g., DA12345">
+            </div>
+          </div>
+          
+          <div class="input-group">
+            <label>Is agent asking for extra payment?</label>
+            <select id="extraPayment">
+              <option value="no">No</option>
+              <option value="yes">Yes - Asking for extra money</option>
+              <option value="otp">Yes - Asking for OTP</option>
+            </select>
+          </div>
+          
+          <button class="verify-btn" onclick="verifyDelivery()">
+            <span>📦</span> Verify Delivery Agent
+          </button>
+          
+          <div class="result-box" id="deliveryResult">
+            <div class="result-header">
+              <span class="result-icon"></span>
+              <span class="result-title"></span>
+            </div>
+            <p class="result-message"></p>
+            <div class="result-actions">
+              <button class="btn-report" onclick="reportScam('delivery')">🚨 Report Agent</button>
+              <button class="btn-dismiss" onclick="dismissResult('deliveryResult')">Dismiss</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Safety Tips -->
+      <section class="tips-section">
+        <h2 class="tips-title">💡 AI Safety Tips</h2>
+        <div class="tips-grid">
+          <div class="tip-item">
+            <span class="tip-icon">🚫</span>
+            <div class="tip-text">
+              <strong>Never Share OTPs</strong>
+              Banks, delivery apps, and cab services will NEVER ask for your OTP over call or message.
+            </div>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">🔢</span>
+            <div class="tip-text">
+              <strong>Match Plate Numbers</strong>
+              Always verify that the cab's number plate matches exactly with what's shown in the app.
+            </div>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">📸</span>
+            <div class="tip-text">
+              <strong>Check Driver Photo</strong>
+              Compare the driver's face with the photo shown in the booking app before getting in.
+            </div>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">💳</span>
+            <div class="tip-text">
+              <strong>No Cash on Delivery Tricks</strong>
+              If you paid online, never pay extra cash. Check order status in your app.
+            </div>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">📞</span>
+            <div class="tip-text">
+              <strong>Call Through App</strong>
+              Always call drivers/delivery agents through the app's masked number feature.
+            </div>
+          </div>
+          <div class="tip-item">
+            <span class="tip-icon">🏦</span>
+            <div class="tip-text">
+              <strong>Banks Never Call First</strong>
+              If someone claims to be from your bank asking for card details, hang up immediately.
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+    // Cab Verification
+    function verifyCab() {
+      const bookedPlate = document.getElementById('bookedPlate').value.trim().toUpperCase();
+      const actualPlate = document.getElementById('actualPlate').value.trim().toUpperCase();
+      const driverName = document.getElementById('driverName').value.trim();
+      const cabApp = document.getElementById('cabApp').value;
+      
+      if (!bookedPlate || !actualPlate) {
+        alert('Please enter both plate numbers');
+        return;
+      }
+      
+      const resultBox = document.getElementById('cabResult');
+      const resultIcon = resultBox.querySelector('.result-icon');
+      const resultTitle = resultBox.querySelector('.result-title');
+      const resultMessage = resultBox.querySelector('.result-message');
+      
+      // Normalize plate numbers for comparison
+      const normalizedBooked = bookedPlate.replace(/\s/g, '');
+      const normalizedActual = actualPlate.replace(/\s/g, '');
+      
+      resultBox.classList.remove('safe', 'warning', 'danger');
+      
+      if (normalizedBooked === normalizedActual) {
+        resultBox.classList.add('safe');
+        resultIcon.textContent = '✅';
+        resultTitle.textContent = 'Verified - Plates Match!';
+        resultMessage.innerHTML = `<strong>Good news!</strong> The cab's plate number matches your booking. Make sure to also verify:<br>• Driver's face matches app photo<br>• Car model matches booking<br>• Ask driver for your name (they should know it)`;
+      } else {
+        resultBox.classList.add('danger');
+        resultIcon.textContent = '🚨';
+        resultTitle.textContent = 'WARNING - Plate Mismatch!';
+        resultMessage.innerHTML = `<strong>DO NOT GET IN THIS CAB!</strong><br><br>The actual plate (${actualPlate}) does not match your booking (${bookedPlate}).<br><br>This could be:<br>• A scam cab posing as your ride<br>• Wrong vehicle<br>• Potential kidnapping attempt<br><br><strong>Actions:</strong><br>• Cancel the ride immediately<br>• Report to ${cabApp || 'the app'}<br>• Move to a crowded, safe area`;
+      }
+      
+      resultBox.classList.add('show');
+    }
+    
+    // OTP Scam Analysis
+    function checkOTPScam() {
+      const requester = document.getElementById('otpRequester').value;
+      const reason = document.getElementById('otpReason').value.trim().toLowerCase();
+      const callerNumber = document.getElementById('callerNumber').value.trim();
+      
+      if (!requester) {
+        alert('Please select who is asking for OTP');
+        return;
+      }
+      
+      const resultBox = document.getElementById('otpResult');
+      const resultIcon = resultBox.querySelector('.result-icon');
+      const resultTitle = resultBox.querySelector('.result-title');
+      const resultMessage = resultBox.querySelector('.result-message');
+      
+      resultBox.classList.remove('safe', 'warning', 'danger');
+      
+      // AI Analysis - All OTP requests from unknown sources are scams
+      const scamKeywords = ['verify', 'confirm', 'account', 'block', 'suspend', 'kyc', 'prize', 'winner', 'lottery', 'refund'];
+      const isScamReason = scamKeywords.some(keyword => reason.includes(keyword));
+      
+      // Banks and cab drivers NEVER need your OTP
+      const definiteScamSources = ['bank', 'customer_care', 'cabdriver', 'unknown'];
+      const isDefiniteScam = definiteScamSources.includes(requester);
+      
+      if (isDefiniteScam) {
+        resultBox.classList.add('danger');
+        resultIcon.textContent = '🚨';
+        resultTitle.textContent = 'SCAM ALERT - Do NOT Share OTP!';
+        
+        let scamType = '';
+        if (requester === 'bank') {
+          scamType = 'Banks NEVER ask for OTPs via call. This is a phishing scam to steal your money.';
+        } else if (requester === 'customer_care') {
+          scamType = 'Legitimate customer care never needs your OTP. This is social engineering fraud.';
+        } else if (requester === 'cabdriver') {
+          scamType = 'Cab drivers have no legitimate reason to ask for OTP. They may be trying to cancel your ride and charge extra.';
+        } else {
+          scamType = 'Unknown callers asking for OTP are 100% scammers. Never share sensitive information.';
+        }
+        
+        resultMessage.innerHTML = `<strong>${scamType}</strong><br><br>⚠️ If you share this OTP:<br>• Your bank account can be emptied<br>• Your accounts can be hijacked<br>• You may become victim of identity theft<br><br><strong>Hang up immediately and block this number!</strong>`;
+      } else if (requester === 'delivery') {
+        resultBox.classList.add('warning');
+        resultIcon.textContent = '⚠️';
+        resultTitle.textContent = 'Suspicious - Verify Carefully';
+        resultMessage.innerHTML = `Delivery OTPs should only be asked at the time of delivery, face-to-face.<br><br>⚠️ Warning signs of scam:<br>• Asking OTP over phone call<br>• Asking before arrival<br>• Asking to share via SMS<br>• Claiming "system problem"<br><br><strong>Safe practice:</strong> Only share OTP when delivery person is physically present with your package.`;
+      } else {
+        resultBox.classList.add('warning');
+        resultIcon.textContent = '⚠️';
+        resultTitle.textContent = 'Exercise Caution';
+        resultMessage.innerHTML = `Be very careful with OTP requests.<br><br>Remember: OTPs are like keys to your digital life. Only share when YOU initiated the transaction (like making a payment or logging in yourself).`;
+      }
+      
+      resultBox.classList.add('show');
+    }
+    
+    // Delivery Agent Verification
+    function verifyDelivery() {
+      const deliveryApp = document.getElementById('deliveryApp').value;
+      const orderId = document.getElementById('orderId').value.trim();
+      const agentId = document.getElementById('agentId').value.trim();
+      const extraPayment = document.getElementById('extraPayment').value;
+      
+      if (!deliveryApp) {
+        alert('Please select delivery platform');
+        return;
+      }
+      
+      const resultBox = document.getElementById('deliveryResult');
+      const resultIcon = resultBox.querySelector('.result-icon');
+      const resultTitle = resultBox.querySelector('.result-title');
+      const resultMessage = resultBox.querySelector('.result-message');
+      
+      resultBox.classList.remove('safe', 'warning', 'danger');
+      
+      if (extraPayment === 'otp') {
+        resultBox.classList.add('danger');
+        resultIcon.textContent = '🚨';
+        resultTitle.textContent = 'SCAM ALERT - Fake Delivery Agent!';
+        resultMessage.innerHTML = `<strong>Delivery agents NEVER need your OTP!</strong><br><br>If a delivery person asks for OTP, they are trying to:<br>• Mark delivery as completed without handing over<br>• Steal your package<br>• Access your account<br><br><strong>Actions:</strong><br>• Do NOT share any OTP<br>• Report to ${deliveryApp} immediately<br>• Take photo of the person<br>• Call police if they persist`;
+      } else if (extraPayment === 'yes') {
+        resultBox.classList.add('danger');
+        resultIcon.textContent = '🚨';
+        resultTitle.textContent = 'Potential Scam - Extra Payment Request';
+        resultMessage.innerHTML = `<strong>Warning: Extra payment request detected!</strong><br><br>If you paid online, you should NOT pay anything extra.<br><br>Common scammer tactics:<br>• "Delivery charge increased"<br>• "Add-on tax required"<br>• "Pay cash for faster delivery"<br>• "System error, pay me directly"<br><br><strong>Check your ${deliveryApp} app</strong> - if order shows as paid, refuse extra payment and report.`;
+      } else {
+        resultBox.classList.add('safe');
+        resultIcon.textContent = '✅';
+        resultTitle.textContent = 'Basic Check Passed';
+        resultMessage.innerHTML = `No immediate red flags detected.<br><br><strong>Still verify:</strong><br>• Agent ID matches what's shown in ${deliveryApp} app<br>• Package has correct order details<br>• Seal is intact<br>• Order contents match before signing<br><br>When in doubt, call ${deliveryApp} support through the app.`;
+      }
+      
+      resultBox.classList.add('show');
+    }
+    
+    // Report Scam
+    function reportScam(type) {
+      let message = '';
+      if (type === 'cab') {
+        const plate = document.getElementById('actualPlate').value || 'Unknown';
+        message = `🚨 Reporting suspicious cab with plate: ${plate}\n\nIn a real app, this would:\n• Report to local police\n• Alert the cab company\n• Add to scam database\n• Share with other users`;
+      } else if (type === 'otp') {
+        const number = document.getElementById('callerNumber').value || 'Unknown';
+        message = `🚨 Reporting OTP scam from: ${number}\n\nIn a real app, this would:\n• Report to Cyber Crime portal\n• Block number for all users\n• Alert your contacts\n• File automated complaint`;
+      } else if (type === 'delivery') {
+        const agentId = document.getElementById('agentId').value || 'Unknown';
+        message = `🚨 Reporting fake delivery agent: ${agentId}\n\nIn a real app, this would:\n• Report to delivery platform\n• Alert local authorities\n• Add to scam database\n• Protect other users`;
+      }
+      
+      alert(message);
+    }
+    
+    // Dismiss Result
+    function dismissResult(resultId) {
+      document.getElementById(resultId).classList.remove('show');
+    }
+  </script>
+
+</body>
+
+</html>

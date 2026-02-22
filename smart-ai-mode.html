@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart AI Mode - ROUTERAKSHA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+    
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: white;
+    }
+    
+    .page-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    .page-header {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    
+    .back-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    
+    .page-title {
+      color: white;
+      font-size: 1.5rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    
+    .sos-btn-mini {
+      background: linear-gradient(135deg, #ff4757, #c0392b);
+      color: white;
+      border: none;
+      padding: 0.75rem 1.5rem;
+      border-radius: 50px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    
+    .sos-btn-mini:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 20px rgba(255, 71, 87, 0.5);
+    }
+    
+    .page-content {
+      flex: 1;
+      padding: 2rem;
+      max-width: 900px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    
+    /* Hero Section */
+    .hero-section {
+      text-align: center;
+      padding: 2rem 0 3rem;
+    }
+    
+    .hero-icon {
+      font-size: 80px;
+      margin-bottom: 1rem;
+    }
+    
+    .hero-title {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 0.5rem;
+    }
+    
+    .hero-subtitle {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1.1rem;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+    
+    /* Main Toggle Card */
+    .main-toggle-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 2rem;
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+    
+    .mode-status {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .status-indicator {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #6b7280;
+      transition: all 0.3s ease;
+    }
+    
+    .status-indicator.active {
+      background: #2ed573;
+      box-shadow: 0 0 20px rgba(46, 213, 115, 0.5);
+      animation: pulse-green 2s infinite;
+    }
+    
+    @keyframes pulse-green {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(46, 213, 115, 0.7); }
+      50% { box-shadow: 0 0 0 15px rgba(46, 213, 115, 0); }
+    }
+    
+    .status-text {
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+    
+    .big-toggle {
+      width: 100px;
+      height: 50px;
+      background: #374151;
+      border-radius: 25px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin: 0 auto 1.5rem;
+    }
+    
+    .big-toggle.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+    }
+    
+    .big-toggle::after {
+      content: '';
+      position: absolute;
+      width: 42px;
+      height: 42px;
+      background: white;
+      border-radius: 50%;
+      top: 4px;
+      left: 4px;
+      transition: all 0.3s ease;
+    }
+    
+    .big-toggle.active::after {
+      left: 54px;
+    }
+    
+    .mode-desc {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.95rem;
+      line-height: 1.6;
+    }
+    
+    /* Sensor Cards */
+    .sensors-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .sensor-card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.5rem;
+      transition: all 0.3s ease;
+    }
+    
+    .sensor-card.active {
+      border-color: rgba(46, 213, 115, 0.4);
+      background: rgba(46, 213, 115, 0.05);
+    }
+    
+    .sensor-card.warning {
+      border-color: rgba(255, 193, 7, 0.4);
+      background: rgba(255, 193, 7, 0.05);
+      animation: warning-pulse 1s infinite;
+    }
+    
+    .sensor-card.danger {
+      border-color: rgba(255, 71, 87, 0.4);
+      background: rgba(255, 71, 87, 0.1);
+      animation: danger-pulse 0.5s infinite;
+    }
+    
+    @keyframes warning-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 193, 7, 0.3); }
+      50% { box-shadow: 0 0 15px rgba(255, 193, 7, 0.3); }
+    }
+    
+    @keyframes danger-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.4); }
+      50% { box-shadow: 0 0 20px rgba(255, 71, 87, 0.4); }
+    }
+    
+    .sensor-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    
+    .sensor-icon {
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+    
+    .sensor-toggle {
+      width: 50px;
+      height: 26px;
+      background: #374151;
+      border-radius: 13px;
+      position: relative;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .sensor-toggle.active {
+      background: #2ed573;
+    }
+    
+    .sensor-toggle::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: white;
+      border-radius: 50%;
+      top: 3px;
+      left: 3px;
+      transition: all 0.3s ease;
+    }
+    
+    .sensor-toggle.active::after {
+      left: 27px;
+    }
+    
+    .sensor-name {
+      font-size: 1rem;
+      font-weight: 600;
+      color: white;
+      margin-bottom: 0.25rem;
+    }
+    
+    .sensor-desc {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.5);
+      margin-bottom: 0.75rem;
+    }
+    
+    .sensor-value {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .value-bar {
+      flex: 1;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    
+    .value-fill {
+      height: 100%;
+      background: #667eea;
+      border-radius: 3px;
+      transition: all 0.3s ease;
+    }
+    
+    .value-fill.warning { background: #ffc107; }
+    .value-fill.danger { background: #ff4757; }
+    
+    .value-text {
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.6);
+      min-width: 40px;
+      text-align: right;
+    }
+    
+    /* Live Data Panel */
+    .live-panel {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(15px);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    
+    .panel-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .live-dot {
+      width: 10px;
+      height: 10px;
+      background: #ff4757;
+      border-radius: 50%;
+      animation: live-blink 1s infinite;
+    }
+    
+    @keyframes live-blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+    
+    .event-log {
+      max-height: 200px;
+      overflow-y: auto;
+    }
+    
+    .event-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    
+    .event-time {
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.4);
+      min-width: 60px;
+    }
+    
+    .event-icon {
+      font-size: 16px;
+    }
+    
+    .event-text {
+      flex: 1;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .event-item.warning { background: rgba(255, 193, 7, 0.1); }
+    .event-item.danger { background: rgba(255, 71, 87, 0.1); }
+    
+    /* Safety Check Modal */
+    .safety-check-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 3000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    
+    .safety-check-overlay.show {
+      display: flex;
+    }
+    
+    .safety-check-card {
+      background: linear-gradient(145deg, #1e293b, #0f172a);
+      border-radius: 30px;
+      padding: 3rem 2rem;
+      text-align: center;
+      max-width: 350px;
+      width: 90%;
+      border: 2px solid rgba(255, 193, 7, 0.5);
+      animation: shake-card 0.5s ease;
+    }
+    
+    @keyframes shake-card {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-10px); }
+      40%, 80% { transform: translateX(10px); }
+    }
+    
+    .safety-icon {
+      font-size: 70px;
+      margin-bottom: 1rem;
+    }
+    
+    .safety-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: #ffc107;
+      margin-bottom: 0.5rem;
+    }
+    
+    .safety-message {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+      line-height: 1.6;
+    }
+    
+    .countdown-ring {
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 1.5rem;
+      position: relative;
+    }
+    
+    .countdown-ring svg {
+      transform: rotate(-90deg);
+    }
+    
+    .countdown-ring circle {
+      fill: none;
+      stroke-width: 8;
+    }
+    
+    .countdown-bg {
+      stroke: rgba(255, 255, 255, 0.1);
+    }
+    
+    .countdown-progress {
+      stroke: #ffc107;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s linear;
+    }
+    
+    .countdown-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      font-weight: 800;
+      color: #ffc107;
+    }
+    
+    .safety-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    
+    .btn-safe {
+      padding: 16px;
+      background: linear-gradient(135deg, #2ed573, #17c0eb);
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-safe:hover {
+      transform: scale(1.02);
+    }
+    
+    .btn-help {
+      padding: 16px;
+      background: linear-gradient(135deg, #ff4757, #c0392b);
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    
+    .btn-help:hover {
+      transform: scale(1.02);
+    }
+    
+    /* Alert Sent Screen */
+    .alert-sent {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 71, 87, 0.95);
+      z-index: 3001;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    
+    .alert-sent.show {
+      display: flex;
+    }
+    
+    .alert-sent-icon {
+      font-size: 100px;
+      animation: shake 0.5s infinite;
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+    
+    .alert-sent-title {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 1rem 0;
+    }
+    
+    .alert-sent-message {
+      font-size: 1.1rem;
+      opacity: 0.9;
+      text-align: center;
+      max-width: 300px;
+      line-height: 1.6;
+    }
+    
+    .cancel-btn {
+      margin-top: 2rem;
+      padding: 15px 40px;
+      background: white;
+      color: #ff4757;
+      border: none;
+      border-radius: 50px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    
+    /* Mobile Responsive */
+    @media (max-width: 768px) {
+      .page-header {
+        padding: 0.75rem 1rem;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      
+      .header-left {
+        gap: 0.5rem;
+      }
+      
+      .back-btn {
+        padding: 0.4rem 0.75rem;
+        font-size: 0.8rem;
+      }
+      
+      .page-title {
+        font-size: 1.1rem;
+      }
+      
+      .sos-btn-mini {
+        padding: 0.5rem 1rem;
+        font-size: 0.85rem;
+      }
+      
+      .page-content {
+        padding: 1rem;
+      }
+      
+      .hero-section {
+        padding: 1rem 0 1.5rem;
+      }
+      
+      .hero-icon {
+        font-size: 50px;
+      }
+      
+      .hero-title {
+        font-size: 1.5rem;
+      }
+      
+      .hero-subtitle {
+        font-size: 0.9rem;
+        padding: 0 0.5rem;
+      }
+      
+      .main-toggle-card {
+        padding: 1.25rem;
+        border-radius: 18px;
+      }
+      
+      .mode-status {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+      
+      .status-text {
+        font-size: 1.1rem;
+      }
+      
+      .big-toggle {
+        width: 80px;
+        height: 40px;
+        border-radius: 20px;
+      }
+      
+      .big-toggle::after {
+        width: 32px;
+        height: 32px;
+        top: 4px;
+        left: 4px;
+      }
+      
+      .big-toggle.active::after {
+        left: 44px;
+      }
+      
+      .mode-desc {
+        font-size: 0.85rem;
+      }
+      
+      .sensors-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+      }
+      
+      .sensor-card {
+        padding: 1rem;
+        border-radius: 14px;
+      }
+      
+      .sensor-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 18px;
+        border-radius: 10px;
+      }
+      
+      .sensor-toggle {
+        width: 44px;
+        height: 24px;
+      }
+      
+      .sensor-toggle::after {
+        width: 18px;
+        height: 18px;
+      }
+      
+      .sensor-toggle.active::after {
+        left: 23px;
+      }
+      
+      .sensor-name {
+        font-size: 0.95rem;
+      }
+      
+      .sensor-desc {
+        font-size: 0.8rem;
+      }
+      
+      .live-panel {
+        padding: 1rem;
+        border-radius: 18px;
+      }
+      
+      .panel-title {
+        font-size: 1rem;
+      }
+      
+      .event-log {
+        max-height: 150px;
+      }
+      
+      .event-item {
+        padding: 8px;
+        gap: 8px;
+      }
+      
+      .event-time {
+        font-size: 0.7rem;
+        min-width: 50px;
+      }
+      
+      .event-text {
+        font-size: 0.8rem;
+      }
+      
+      /* Safety Check Modal - Mobile */
+      .safety-check-card {
+        padding: 2rem 1.5rem;
+        border-radius: 24px;
+        width: 95%;
+      }
+      
+      .safety-icon {
+        font-size: 50px;
+      }
+      
+      .safety-title {
+        font-size: 1.4rem;
+      }
+      
+      .safety-message {
+        font-size: 0.9rem;
+      }
+      
+      .countdown-ring {
+        width: 80px;
+        height: 80px;
+      }
+      
+      .countdown-ring svg {
+        width: 80px;
+        height: 80px;
+      }
+      
+      .countdown-ring circle {
+        stroke-width: 6;
+      }
+      
+      .countdown-bg, .countdown-progress {
+        r: 34;
+        cx: 40;
+        cy: 40;
+      }
+      
+      .countdown-text {
+        font-size: 1.5rem;
+      }
+      
+      .btn-safe, .btn-help {
+        padding: 14px;
+        font-size: 1rem;
+      }
+      
+      /* Alert Sent - Mobile */
+      .alert-sent-icon {
+        font-size: 70px;
+      }
+      
+      .alert-sent-title {
+        font-size: 1.5rem;
+      }
+      
+      .alert-sent-message {
+        font-size: 0.95rem;
+        padding: 0 1rem;
+      }
+      
+      .cancel-btn {
+        padding: 12px 30px;
+        font-size: 0.9rem;
+      }
+    }
+    
+    /* Extra small screens */
+    @media (max-width: 380px) {
+      .page-header {
+        padding: 0.5rem;
+      }
+      
+      .page-title {
+        font-size: 0.95rem;
+      }
+      
+      .hero-title {
+        font-size: 1.3rem;
+      }
+      
+      .hero-icon {
+        font-size: 40px;
+      }
+      
+      .status-text {
+        font-size: 1rem;
+      }
+      
+      .sensor-card {
+        padding: 0.85rem;
+      }
+      
+      .safety-check-card {
+        padding: 1.5rem 1rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-container">
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-left">
+        <a href="index1.html" class="back-btn">← Back</a>
+        <h1 class="page-title">🧠 Smart AI Mode</h1>
+      </div>
+      <a href="emergency.html" class="sos-btn-mini">🆘 SOS</a>
+    </header>
+
+    <!-- Content -->
+    <main class="page-content">
+      <!-- Hero -->
+      <section class="hero-section">
+        <div class="hero-icon">🧠</div>
+        <h1 class="hero-title">Suspicious Behavior Detection</h1>
+        <p class="hero-subtitle">AI monitors your phone sensors and auto-triggers alerts when panic patterns are detected</p>
+      </section>
+
+      <!-- Main Toggle -->
+      <div class="main-toggle-card">
+        <div class="mode-status">
+          <div class="status-indicator" id="mainStatusDot"></div>
+          <span class="status-text" id="mainStatusText">Smart AI Mode: OFF</span>
+        </div>
+        <div class="big-toggle" id="mainToggle" onclick="toggleSmartMode()"></div>
+        <p class="mode-desc">When enabled, AI continuously monitors your phone sensors for signs of distress. If suspicious behavior is detected, you'll be asked "Are you safe?" - no response triggers emergency alert.</p>
+      </div>
+
+      <!-- Sensor Cards -->
+      <div class="sensors-grid">
+        
+        <!-- Motion Detection -->
+        <div class="sensor-card" id="motionCard">
+          <div class="sensor-header">
+            <div class="sensor-icon">📱</div>
+            <div class="sensor-toggle active" id="motionToggle" onclick="toggleSensor('motion')"></div>
+          </div>
+          <h3 class="sensor-name">Motion Detection</h3>
+          <p class="sensor-desc">Detects sudden running, violent shaking, or falls</p>
+          <div class="sensor-value">
+            <div class="value-bar">
+              <div class="value-fill" id="motionFill" style="width: 15%"></div>
+            </div>
+            <span class="value-text" id="motionValue">Normal</span>
+          </div>
+        </div>
+
+        <!-- Speed Detection -->
+        <div class="sensor-card" id="speedCard">
+          <div class="sensor-header">
+            <div class="sensor-icon">🏃</div>
+            <div class="sensor-toggle active" id="speedToggle" onclick="toggleSensor('speed')"></div>
+          </div>
+          <h3 class="sensor-name">Speed Detection</h3>
+          <p class="sensor-desc">Monitors sudden speed increases (running)</p>
+          <div class="sensor-value">
+            <div class="value-bar">
+              <div class="value-fill" id="speedFill" style="width: 10%"></div>
+            </div>
+            <span class="value-text" id="speedValue">0 km/h</span>
+          </div>
+        </div>
+
+        <!-- Audio Detection -->
+        <div class="sensor-card" id="audioCard">
+          <div class="sensor-header">
+            <div class="sensor-icon">🎤</div>
+            <div class="sensor-toggle active" id="audioToggle" onclick="toggleSensor('audio')"></div>
+          </div>
+          <h3 class="sensor-name">Scream Detection</h3>
+          <p class="sensor-desc">Detects loud screaming or distress sounds</p>
+          <div class="sensor-value">
+            <div class="value-bar">
+              <div class="value-fill" id="audioFill" style="width: 5%"></div>
+            </div>
+            <span class="value-text" id="audioValue">Quiet</span>
+          </div>
+        </div>
+
+        <!-- Route Deviation -->
+        <div class="sensor-card" id="routeCard">
+          <div class="sensor-header">
+            <div class="sensor-icon">🗺️</div>
+            <div class="sensor-toggle active" id="routeToggle" onclick="toggleSensor('route')"></div>
+          </div>
+          <h3 class="sensor-name">Route Deviation</h3>
+          <p class="sensor-desc">Alerts when you deviate from planned route</p>
+          <div class="sensor-value">
+            <div class="value-bar">
+              <div class="value-fill" id="routeFill" style="width: 0%"></div>
+            </div>
+            <span class="value-text" id="routeValue">On Route</span>
+          </div>
+        </div>
+
+        <!-- Heart Rate (if wearable connected) -->
+        <div class="sensor-card" id="heartCard">
+          <div class="sensor-header">
+            <div class="sensor-icon">❤️</div>
+            <div class="sensor-toggle" id="heartToggle" onclick="toggleSensor('heart')"></div>
+          </div>
+          <h3 class="sensor-name">Heart Rate Monitor</h3>
+          <p class="sensor-desc">Detects elevated heart rate (requires wearable)</p>
+          <div class="sensor-value">
+            <div class="value-bar">
+              <div class="value-fill" id="heartFill" style="width: 0%"></div>
+            </div>
+            <span class="value-text" id="heartValue">Not Connected</span>
+          </div>
+        </div>
+
+        <!-- Call Pattern -->
+        <div class="sensor-card" id="callCard">
+          <div class="sensor-header">
+            <div class="sensor-icon">📞</div>
+            <div class="sensor-toggle active" id="callToggle" onclick="toggleSensor('call')"></div>
+          </div>
+          <h3 class="sensor-name">Suspicious Calls</h3>
+          <p class="sensor-desc">Detects repeated unknown caller attempts</p>
+          <div class="sensor-value">
+            <div class="value-bar">
+              <div class="value-fill" id="callFill" style="width: 0%"></div>
+            </div>
+            <span class="value-text" id="callValue">No alerts</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Live Event Log -->
+      <div class="live-panel">
+        <div class="panel-header">
+          <span class="panel-title"><span class="live-dot"></span> Live Detection Log</span>
+        </div>
+        <div class="event-log" id="eventLog">
+          <div class="event-item">
+            <span class="event-time">--:--</span>
+            <span class="event-icon">💤</span>
+            <span class="event-text">Smart AI Mode is inactive</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test Button -->
+      <button style="width: 100%; padding: 16px; background: linear-gradient(135deg, #667eea, #764ba2); border: none; border-radius: 14px; color: white; font-size: 1rem; font-weight: 600; cursor: pointer; margin-bottom: 1rem;" onclick="simulatePanic()">
+        🧪 Simulate Panic Scenario (Test)
+      </button>
+
+    </main>
+  </div>
+
+  <!-- Safety Check Modal -->
+  <div class="safety-check-overlay" id="safetyCheckOverlay">
+    <div class="safety-check-card">
+      <div class="safety-icon">⚠️</div>
+      <h2 class="safety-title">Are You Safe?</h2>
+      <p class="safety-message">We detected unusual activity. Please confirm you're okay or we'll alert your emergency contacts.</p>
+      
+      <div class="countdown-ring">
+        <svg width="100" height="100">
+          <circle class="countdown-bg" cx="50" cy="50" r="42"></circle>
+          <circle class="countdown-progress" id="countdownCircle" cx="50" cy="50" r="42" 
+                  stroke-dasharray="264" stroke-dashoffset="0"></circle>
+        </svg>
+        <span class="countdown-text" id="countdownText">30</span>
+      </div>
+      
+      <div class="safety-buttons">
+        <button class="btn-safe" onclick="confirmSafe()">✅ I'm Safe</button>
+        <button class="btn-help" onclick="triggerHelp()">🆘 I Need Help</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert Sent Screen -->
+  <div class="alert-sent" id="alertSentScreen">
+    <div class="alert-sent-icon">🚨</div>
+    <h1 class="alert-sent-title">ALERT SENT!</h1>
+    <p class="alert-sent-message">
+      Emergency contacts have been notified with your location.
+      <br><br>
+      Stay calm. Help is on the way.
+    </p>
+    <button class="cancel-btn" onclick="cancelAlert()">❌ Cancel (I'm Safe)</button>
+  </div>
+
+  <script>
+    // State
+    let smartModeActive = false;
+    let sensors = {
+      motion: { enabled: true, value: 0 },
+      speed: { enabled: true, value: 0 },
+      audio: { enabled: true, value: 0 },
+      route: { enabled: true, value: 0 },
+      heart: { enabled: false, value: 0 },
+      call: { enabled: true, value: 0 }
+    };
+    
+    let safetyCheckCountdown = null;
+    let countdownValue = 30;
+    let motionData = { x: 0, y: 0, z: 0 };
+    let lastPosition = null;
+    let simulationInterval = null;
+    
+    // Initialize sensors
+    function initSensors() {
+      // Motion sensor (accelerometer)
+      if (window.DeviceMotionEvent) {
+        window.addEventListener('devicemotion', handleMotion);
+      }
+      
+      // Audio detection
+      initAudioDetection();
+      
+      // Geolocation for speed
+      if (navigator.geolocation) {
+        navigator.geolocation.watchPosition(handlePosition, null, {
+          enableHighAccuracy: true,
+          maximumAge: 1000
+        });
+      }
+    }
+    
+    function handleMotion(event) {
+      if (!smartModeActive || !sensors.motion.enabled) return;
+      
+      const acc = event.accelerationIncludingGravity;
+      if (!acc) return;
+      
+      const x = acc.x || 0;
+      const y = acc.y || 0;
+      const z = acc.z || 0;
+      
+      // Calculate total acceleration magnitude
+      const magnitude = Math.sqrt(x*x + y*y + z*z);
+      
+      // Subtract gravity (~9.8) to get actual movement
+      const movement = Math.abs(magnitude - 9.8);
+      
+      // Normalize to 0-100
+      sensors.motion.value = Math.min(100, movement * 5);
+      
+      updateSensorUI('motion');
+      
+      // Check for violent shaking (high acceleration)
+      if (movement > 15) {
+        logEvent('warning', '📱', 'Violent shaking detected!');
+        checkPanicThreshold();
+      }
+    }
+    
+    function handlePosition(position) {
+      if (!smartModeActive || !sensors.speed.enabled) return;
+      
+      const speed = position.coords.speed; // m/s
+      
+      if (speed !== null) {
+        const speedKmh = speed * 3.6;
+        sensors.speed.value = Math.min(100, speedKmh * 2);
+        
+        document.getElementById('speedValue').textContent = speedKmh.toFixed(1) + ' km/h';
+        updateSensorUI('speed');
+        
+        // Sudden running (speed > 10 km/h usually indicates running)
+        if (speedKmh > 12) {
+          logEvent('warning', '🏃', `Rapid movement detected: ${speedKmh.toFixed(1)} km/h`);
+          checkPanicThreshold();
+        }
+      }
+      
+      lastPosition = position;
+    }
+    
+    async function initAudioDetection() {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const analyser = audioContext.createAnalyser();
+        const microphone = audioContext.createMediaStreamSource(stream);
+        
+        analyser.fftSize = 256;
+        microphone.connect(analyser);
+        
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+        
+        function checkAudio() {
+          if (!smartModeActive || !sensors.audio.enabled) {
+            requestAnimationFrame(checkAudio);
+            return;
+          }
+          
+          analyser.getByteFrequencyData(dataArray);
+          
+          // Calculate average volume
+          let sum = 0;
+          for (let i = 0; i < bufferLength; i++) {
+            sum += dataArray[i];
+          }
+          const average = sum / bufferLength;
+          
+          sensors.audio.value = Math.min(100, average);
+          
+          // Update UI
+          const audioFill = document.getElementById('audioFill');
+          const audioValue = document.getElementById('audioValue');
+          
+          if (average > 80) {
+            audioFill.style.width = sensors.audio.value + '%';
+            audioFill.className = 'value-fill danger';
+            audioValue.textContent = 'LOUD!';
+            document.getElementById('audioCard').className = 'sensor-card danger';
+            logEvent('danger', '😱', 'Screaming/loud sound detected!');
+            checkPanicThreshold();
+          } else if (average > 50) {
+            audioFill.style.width = sensors.audio.value + '%';
+            audioFill.className = 'value-fill warning';
+            audioValue.textContent = 'Elevated';
+            document.getElementById('audioCard').className = 'sensor-card warning';
+          } else {
+            audioFill.style.width = sensors.audio.value + '%';
+            audioFill.className = 'value-fill';
+            audioValue.textContent = 'Quiet';
+            document.getElementById('audioCard').className = 'sensor-card active';
+          }
+          
+          requestAnimationFrame(checkAudio);
+        }
+        
+        checkAudio();
+      } catch (err) {
+        console.log('Audio detection not available:', err);
+      }
+    }
+    
+    function updateSensorUI(sensor) {
+      const card = document.getElementById(sensor + 'Card');
+      const fill = document.getElementById(sensor + 'Fill');
+      const value = sensors[sensor].value;
+      
+      fill.style.width = value + '%';
+      
+      if (value > 70) {
+        fill.className = 'value-fill danger';
+        card.className = 'sensor-card danger';
+      } else if (value > 40) {
+        fill.className = 'value-fill warning';
+        card.className = 'sensor-card warning';
+      } else {
+        fill.className = 'value-fill';
+        card.className = 'sensor-card active';
+      }
+    }
+    
+    function toggleSmartMode() {
+      smartModeActive = !smartModeActive;
+      
+      const toggle = document.getElementById('mainToggle');
+      const statusDot = document.getElementById('mainStatusDot');
+      const statusText = document.getElementById('mainStatusText');
+      
+      if (smartModeActive) {
+        toggle.classList.add('active');
+        statusDot.classList.add('active');
+        statusText.textContent = 'Smart AI Mode: ACTIVE';
+        logEvent('info', '🧠', 'Smart AI Mode activated');
+        initSensors();
+      } else {
+        toggle.classList.remove('active');
+        statusDot.classList.remove('active');
+        statusText.textContent = 'Smart AI Mode: OFF';
+        logEvent('info', '💤', 'Smart AI Mode deactivated');
+        
+        // Clear simulation
+        if (simulationInterval) {
+          clearInterval(simulationInterval);
+          simulationInterval = null;
+        }
+      }
+    }
+    
+    function toggleSensor(sensor) {
+      sensors[sensor].enabled = !sensors[sensor].enabled;
+      const toggle = document.getElementById(sensor + 'Toggle');
+      
+      if (sensors[sensor].enabled) {
+        toggle.classList.add('active');
+      } else {
+        toggle.classList.remove('active');
+      }
+    }
+    
+    function logEvent(type, icon, message) {
+      const log = document.getElementById('eventLog');
+      const time = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+      
+      const item = document.createElement('div');
+      item.className = 'event-item ' + type;
+      item.innerHTML = `
+        <span class="event-time">${time}</span>
+        <span class="event-icon">${icon}</span>
+        <span class="event-text">${message}</span>
+      `;
+      
+      log.insertBefore(item, log.firstChild);
+      
+      // Keep only last 20 events
+      while (log.children.length > 20) {
+        log.removeChild(log.lastChild);
+      }
+    }
+    
+    let panicScore = 0;
+    
+    function checkPanicThreshold() {
+      panicScore++;
+      
+      // If multiple suspicious events in short time, trigger safety check
+      if (panicScore >= 3) {
+        showSafetyCheck();
+        panicScore = 0;
+      }
+      
+      // Reset panic score after 10 seconds
+      setTimeout(() => {
+        panicScore = Math.max(0, panicScore - 1);
+      }, 10000);
+    }
+    
+    function showSafetyCheck() {
+      document.getElementById('safetyCheckOverlay').classList.add('show');
+      countdownValue = 30;
+      
+      // Vibrate
+      if (navigator.vibrate) {
+        navigator.vibrate([500, 200, 500, 200, 500]);
+      }
+      
+      // Start countdown
+      safetyCheckCountdown = setInterval(() => {
+        countdownValue--;
+        
+        document.getElementById('countdownText').textContent = countdownValue;
+        
+        // Update circle
+        const circle = document.getElementById('countdownCircle');
+        const offset = 264 - (264 * countdownValue / 30);
+        circle.style.strokeDashoffset = offset;
+        
+        if (countdownValue <= 0) {
+          clearInterval(safetyCheckCountdown);
+          triggerHelp();
+        }
+      }, 1000);
+    }
+    
+    function confirmSafe() {
+      clearInterval(safetyCheckCountdown);
+      document.getElementById('safetyCheckOverlay').classList.remove('show');
+      logEvent('info', '✅', 'User confirmed safe');
+      
+      // Reset countdown display
+      document.getElementById('countdownText').textContent = '30';
+      document.getElementById('countdownCircle').style.strokeDashoffset = 0;
+    }
+    
+    function triggerHelp() {
+      clearInterval(safetyCheckCountdown);
+      document.getElementById('safetyCheckOverlay').classList.remove('show');
+      document.getElementById('alertSentScreen').classList.add('show');
+      
+      logEvent('danger', '🚨', 'EMERGENCY ALERT TRIGGERED!');
+      
+      // Get location and send alert
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition((position) => {
+          const lat = position.coords.latitude;
+          const lng = position.coords.longitude;
+          
+          console.log('EMERGENCY ALERT!');
+          console.log(`Location: ${lat}, ${lng}`);
+          console.log(`Maps: https://maps.google.com/?q=${lat},${lng}`);
+          
+          // Save to localStorage
+          localStorage.setItem('lastEmergencyAlert', JSON.stringify({
+            type: 'smart_ai_detection',
+            location: { lat, lng },
+            time: new Date().toISOString()
+          }));
+        });
+      }
+    }
+    
+    function cancelAlert() {
+      document.getElementById('alertSentScreen').classList.remove('show');
+      logEvent('info', '❌', 'Alert cancelled - user is safe');
+    }
+    
+    // Simulate panic scenario for testing
+    function simulatePanic() {
+      if (!smartModeActive) {
+        alert('Please enable Smart AI Mode first');
+        return;
+      }
+      
+      logEvent('warning', '🧪', 'Starting panic simulation...');
+      
+      let step = 0;
+      simulationInterval = setInterval(() => {
+        step++;
+        
+        if (step === 1) {
+          // Simulate sudden movement
+          sensors.motion.value = 60;
+          updateSensorUI('motion');
+          logEvent('warning', '📱', 'Sudden movement detected');
+        } else if (step === 2) {
+          // Simulate speed increase
+          sensors.speed.value = 80;
+          document.getElementById('speedValue').textContent = '15.2 km/h';
+          updateSensorUI('speed');
+          logEvent('warning', '🏃', 'Speed increase: running detected');
+        } else if (step === 3) {
+          // Simulate route deviation
+          sensors.route.value = 75;
+          document.getElementById('routeValue').textContent = '500m off';
+          updateSensorUI('route');
+          logEvent('danger', '🗺️', 'Route deviation: 500m from planned path');
+        } else if (step === 4) {
+          clearInterval(simulationInterval);
+          showSafetyCheck();
+        }
+      }, 1500);
+    }
+  </script>
+</body>
+
+</html>
